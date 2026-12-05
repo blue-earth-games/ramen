@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ラーメン屋スロット</title>
+<meta name="description" content="1回まわせば1年すすむ。見習いから12年、きみのラーメン屋はどうなる？ / One spin, one year. Twelve years from apprentice to... what will your ramen shop become?">
+<meta name="theme-color" content="#160f1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="ラーメン屋スロット / Ramen Shop Slot">
+<meta property="og:description" content="1回まわせば1年すすむ。見習いから12年、きみのラーメン屋はどうなる？">
+<meta property="og:image" content="https://blue-earth-games.github.io/ramen/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 夜の屋台。湯気と提灯、カウンター越しの一杯
+   IDEA: 6つの丼（リール）を一斉にまわして、1年分の腕前が決まる
+   COLOUR and TYPE: 夜の藍紫、提灯の赤、スープの金、湯気のクリーム / M PLUS Rounded 1c
+   LAYOUT: 上に店の状況、中央に6つのリール、下に大きな「1年まわす」ボタン */
+:root{color-scheme:dark;--bg:#160f1c;--panel:#22182a;--panel2:#2b2034;--line:#3e2e48;--ink:#fbf1e3;--dim:#c3ad9f;--red:#e6493b;--gold:#f5b942;--cream:#fff3d6;--green:#7fd18b}
+html{background:var(--bg)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3a2033 0%,var(--bg) 62%) fixed;color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:12px max(3vw,12px) 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none;background:none;border:0;padding:0}
+.logo i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ff7a5c,var(--red) 60%,#8f1f1a);box-shadow:0 0 14px #e6493b88;position:relative}
+.logo i::after{content:"";position:absolute;left:5px;right:5px;top:11px;height:2px;background:#ffd9a8aa;box-shadow:0 -5px 0 #ffd9a866,0 5px 0 #ffd9a866}
+.tools{display:flex;gap:6px}
+.chip{border:0;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;color:var(--dim)}
+.chip:hover{color:var(--ink)}
+/* タイトル */
+#title{text-align:center;padding:22px 4px 8px}
+.kicker{display:inline-block;font-size:13px;color:var(--gold);letter-spacing:.08em;border-top:1px solid #f5b94255;border-bottom:1px solid #f5b94255;padding:2px 10px;margin:0 0 14px}
+h1{margin:0;font-weight:800;font-size:clamp(38px,11vw,58px);line-height:1.1;letter-spacing:.02em}
+h1 span{display:block;color:var(--red);text-shadow:0 0 24px #e6493b77}
+h1 small{display:block;font-size:.42em;color:var(--cream);margin-top:6px}
+.lead{color:var(--dim);margin:16px auto 22px;max-width:28em;white-space:pre-line}
+.bowl{width:min(220px,60vw);display:block;margin:4px auto 18px}
+.big{display:block;width:100%;max-width:340px;margin:0 auto;border:0;border-radius:16px;padding:16px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(#f0614f,#c7362a);box-shadow:0 6px 0 #7e1d16,0 10px 24px #e6493b55;transition:transform .08s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #7e1d16}
+.big:disabled{filter:grayscale(.6) brightness(.7);cursor:default}
+.row2{display:flex;gap:10px;justify-content:center;margin:14px auto 0;max-width:340px}
+.row2 button{flex:1;border:0;border-radius:12px;padding:11px;font-weight:800;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.flow{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:22px 0 0;font-size:12px;color:var(--dim)}
+.flow li{background:var(--panel);border-radius:8px;padding:4px 9px}
+.flow li+li::before{content:"→";margin-right:6px;color:var(--line)}
+/* ゲーム */
+#game[hidden],#title[hidden]{display:none}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.box{background:var(--panel);border-radius:14px;padding:9px 12px;box-shadow:inset 0 0 0 1px var(--line)}
+.box small{display:block;font-size:11px;color:var(--dim)}
+.box b{font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}
+.box b.gold{color:var(--gold)}
+.shopline{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 2px 8px}
+.shopline h2{margin:0;font-size:24px}
+.shopline h2 em{font-style:normal;font-size:14px;color:var(--dim);margin-left:4px}
+.shopline span{font-size:13px;color:var(--cream);background:var(--panel2);border-radius:8px;padding:2px 9px;box-shadow:inset 0 0 0 1px var(--line);text-align:right}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.reel{position:relative;border:0;border-radius:14px;padding:8px 8px 10px;text-align:left;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .15s,transform .1s}
+.reel:active{transform:scale(.98)}
+.reel .rl{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;white-space:nowrap}
+.reel .rl i{font-style:normal}
+.reel .w2{font-style:normal;font-size:10px;color:var(--gold);margin-left:auto}
+.reel .rv{display:block;text-align:right;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;margin-top:-2px}
+.reel .rv b{font-size:17px;color:var(--ink)}
+.win{display:flex;align-items:center;justify-content:center;height:58px;margin:4px 0 6px;border-radius:10px;background:linear-gradient(#0d0912,#1b1322 40%,#1b1322 60%,#0d0912);box-shadow:inset 0 2px 8px #000a;overflow:hidden}
+.num{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--line)}
+.num.on{color:var(--cream)}
+.spin .num{filter:blur(1.5px);color:#8a7a8e;transform:translateY(0);animation:roll .12s linear infinite}
+@keyframes roll{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+.bar{display:block;height:5px;border-radius:3px;background:#0d0912;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.reel.focus{box-shadow:inset 0 0 0 2px var(--red),0 0 16px #e6493b55}
+.reel .tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;background:var(--red);color:#fff;border-radius:6px;padding:0 6px;display:none;white-space:nowrap}
+.reel.focus .tag{display:block}
+.reel.gold .win{background:radial-gradient(circle,#7a5413,#2b1d08);box-shadow:inset 0 0 0 2px var(--gold),0 0 18px #f5b94299}
+.reel.gold .num{color:#ffe08a;text-shadow:0 0 12px #f5b942}
+.reel.rain .win{background:linear-gradient(120deg,#ff5f6d,#ffc371,#7fd18b,#5ac8fa,#b38cff,#ff5f6d);background-size:300% 100%;animation:rain 1.2s linear infinite}
+.reel.rain .num{color:#fff;text-shadow:0 0 6px #000,0 0 14px #fff}
+@keyframes rain{to{background-position:300% 0}}
+.hint{text-align:center;font-size:12px;color:var(--dim);margin:8px 0 6px;min-height:1.6em}
+.event{min-height:3.2em;margin:4px 0 12px;padding:8px 12px;border-radius:12px;background:#120c17;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;display:flex;align-items:center;gap:8px}
+.event:empty::before{content:"…";color:var(--line)}
+.event .fx{margin-left:auto;font-size:12px;color:var(--gold);white-space:nowrap}
+.timeline{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:14px 0 4px}
+.timeline span{height:8px;border-radius:4px;background:var(--panel2);position:relative}
+.timeline span.done{background:var(--gold)}
+.timeline span.cp::after{content:attr(data-l);position:absolute;top:11px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--dim);white-space:nowrap}
+.tlpad{height:16px}
+.mini{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.mini button{border:0;background:none;color:var(--dim);font-size:13px;text-decoration:underline;padding:4px}
+/* 応援・フッター */
+.kofi{display:block;max-width:340px;margin:22px auto 0;padding:11px;border-radius:12px;text-align:center;font-weight:800;color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 2px var(--line)}
+.kofi:hover{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+footer{text-align:center;font-size:12px;color:var(--dim);margin-top:18px}
+footer a{color:var(--dim)}
+/* ダイアログ */
+dialog{border:0;border-radius:18px;padding:0;background:var(--panel);color:var(--ink);width:min(440px,92vw);max-height:88vh;box-shadow:0 0 0 1px var(--line),0 20px 60px #000c}
+dialog::backdrop{background:#07040acc}
+.dlg{padding:20px 18px 16px;overflow:auto;max-height:88vh}
+.dlg h3{margin:0 0 4px;font-size:13px;color:var(--gold);font-weight:800;letter-spacing:.06em}
+.dlg h4{margin:0 0 10px;font-size:26px;line-height:1.3}
+.dlg p{margin:0 0 12px;color:var(--cream)}
+.dlg .em{font-size:54px;text-align:center;line-height:1.2;margin:4px 0 8px}
+.dlg .stars{font-size:30px;color:var(--gold);letter-spacing:.1em;text-align:center}
+.dlg .acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.dlg .acts button{border:0;border-radius:12px;padding:12px;font-weight:800;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.dlg .acts button.pri{background:linear-gradient(#f0614f,#c7362a);color:#fff;box-shadow:0 4px 0 #7e1d16}
+.styles{display:grid;gap:8px}
+.styles button{border:0;text-align:left;border-radius:12px;padding:10px 12px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.styles button:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+.styles b{font-size:17px}.styles small{display:block;color:var(--dim);font-size:12px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.kv div{background:var(--panel2);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--dim)}
+.kv b{display:block;font-size:17px;color:var(--ink)}
+.sh{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.sh textarea{width:100%;height:86px;resize:none;border-radius:10px;border:0;background:#120c17;color:var(--ink);padding:8px;font:13px/1.5 inherit;box-shadow:inset 0 0 0 1px var(--line)}
+.sh .btns{display:flex;gap:6px;margin-top:6px}
+.sh .btns a,.sh .btns button{flex:1;text-align:center;border:0;border-radius:10px;padding:9px 4px;font-size:13px;font-weight:800;text-decoration:none;color:#fff}
+.shX{background:#000;box-shadow:inset 0 0 0 1px #444}.shL{background:#06c755}.shC{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.badges div{border-radius:10px;padding:7px 9px;background:var(--panel2);font-size:12px;color:var(--dim);opacity:.55}
+.badges div.on{opacity:1;box-shadow:inset 0 0 0 1px var(--gold)}
+.badges b{display:block;font-size:14px;color:var(--ink)}
+.log{list-style:none;margin:0;padding:0;font-size:13px}
+.log li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.log li span:last-child{margin-left:auto;color:var(--dim);white-space:nowrap}
+.help li{margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--gold);color:#2a1a00;font-weight:800;border-radius:999px;padding:8px 18px;transition:transform .3s;z-index:9;pointer-events:none;white-space:nowrap}
+.toast.on{transform:translateX(-50%) translateY(0)}
+#slurp{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle,#4a1a12f8,#07040afc 70%);cursor:pointer}
+#slurp[hidden]{display:none}
+#slurp>div{text-align:center;position:relative}
+#slurp b{display:block;font-size:clamp(64px,22vw,140px);font-weight:800;line-height:1;color:#fff;-webkit-text-stroke:3px var(--red);text-shadow:0 6px 0 #7e1d16,0 0 40px #f5b942;transform:scale(.2) rotate(-8deg);opacity:0}
+#slurp .bowl2{display:block;font-size:clamp(56px,16vw,96px);margin-top:10px;opacity:0}
+#slurp .steam{position:absolute;left:50%;top:-40px;width:120px;height:60px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,transparent 0 22px,#fff3d655 22px 26px);filter:blur(3px);opacity:0}
+#slurp.on b{animation:slurpIn .5s cubic-bezier(.2,1.6,.4,1) forwards,shake .12s .55s 6}
+#slurp.on .bowl2{animation:fadeUp .4s .3s forwards}
+#slurp.on .steam{animation:steam 1.4s .4s forwards}
+@keyframes slurpIn{to{transform:scale(1) rotate(-4deg);opacity:1}}
+@keyframes shake{0%,100%{translate:0 0}25%{translate:-5px 2px}75%{translate:5px -2px}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes steam{0%{opacity:0;translate:-50% 20px}40%{opacity:1}100%{opacity:0;translate:-50% -40px}}
+@media (prefers-reduced-motion:reduce){.spin .num,.reel.rain .win{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="logo" id="home" type="button"><i></i><span data-i18n="name">ラーメン屋スロット</span></button>
+  <div class="tools">
+    <button class="chip" id="helpBtn" type="button" data-i18n="help">遊び方</button>
+    <button class="chip" id="soundBtn" type="button">音：ON</button>
+    <button class="chip" id="langBtn" type="button">EN</button>
+  </div>
+</header>
+
+<section id="title">
+  <p class="kicker" data-i18n="kicker">見習いから、伝説の一杯まで</p>
+  <h1 id="ttl"><small>ラーメン屋</small><span>スロット</span></h1>
+  <svg class="bowl" viewBox="0 0 220 150" aria-hidden="true">
+    <g fill="none" stroke="#fff3d6" stroke-width="3" stroke-linecap="round" opacity=".55">
+      <path d="M80 50 q-10 -14 0 -26 q10 -12 0 -24"><animate attributeName="opacity" values=".2;1;.2" dur="3s" repeatCount="indefinite"/></path>
+      <path d="M110 46 q-10 -14 0 -26 q10 -12 0 -24"><animate attributeName="opacity" values="1;.2;1" dur="3s" repeatCount="indefinite"/></path>
+      <path d="M140 50 q-10 -14 0 -26 q10 -12 0 -24"><animate attributeName="opacity" values=".4;1;.4" dur="2.4s" repeatCount="indefinite"/></path>
+    </g>
+    <ellipse cx="110" cy="72" rx="92" ry="16" fill="#f5b942"/>
+    <path d="M40 72 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="150" cy="68" r="11" fill="#fff3d6"/><circle cx="150" cy="68" r="6" fill="#f5b942"/>
+    <ellipse cx="82" cy="68" rx="15" ry="7" fill="#b5654a"/>
+    <path d="M18 72 h184 q-8 62 -92 66 q-84 -4 -92 -66z" fill="#e6493b"/>
+    <path d="M30 92 h160" stroke="#fff3d6" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/>
+    <path d="M160 10 l40 70 M172 6 l36 72" stroke="#c7a27a" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <p class="lead" data-i18n="lead"></p>
+  <button class="big" id="startBtn" type="button" data-i18n="start">店をはじめる</button>
+  <div class="row2">
+    <button id="recBtn" type="button" data-i18n="records">店の記録</button>
+    <button id="badgeBtn" type="button" data-i18n="badges">実績</button>
+  </div>
+  <ol class="flow" id="flow"></ol>
+</section>
+
+<section id="game" hidden>
+  <div class="shopline"><h2 id="yearL"></h2><span id="shopL"></span></div>
+  <div class="stat">
+    <div class="box"><small data-i18n="rankL">全国2万軒中</small><b class="gold" id="rankV">—</b></div>
+    <div class="box"><small id="scoreL">評判</small><b id="scoreV">—</b></div>
+  </div>
+  <div class="reels" id="reels"></div>
+  <p class="hint" id="hint"></p>
+  <div class="event" id="event"></div>
+  <button class="big" id="spinBtn" type="button">1年まわす</button>
+  <div class="timeline" id="tl"></div><div class="tlpad"></div>
+  <div class="mini"><button id="quitBtn" type="button" data-i18n="quit">タイトルへ</button></div>
+</section>
+
+<a class="kofi" href="https://ko-fi.com/blueearthgames" target="_blank" rel="noopener" data-i18n="support">☕ 開発者を応援する（$1〜）</a>
+<footer><a href="https://blue-earth-games.github.io/">Blue Earth Games</a> · <span data-i18n="note">店名・出来事はすべて架空です</span></footer>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlgIn"></div></dialog>
+<div class="toast" id="toast"></div>
+<div id="slurp" hidden><div><span class="steam"></span><b>ススれ！</b><span class="bowl2">🍜</span></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const URL_GAME='https://blue-earth-games.github.io/ramen/';
+const YEARS=12,SHOPS=20000;
+const STATS=['soup','noodle','topping','service','biz','grit'];
+const ICON={soup:'🍲',noodle:'🍜',topping:'🥚',service:'🙇',biz:'💴',grit:'🔥'};
+const STYLES={shoyu:['soup','service'],miso:['topping','grit'],tonkotsu:['soup','noodle'],shio:['topping','service'],tsukemen:['noodle','biz']};
+const STYLE_IDS=Object.keys(STYLES);
+// 年ごとの評判の平均と散らばり（シミュレーションで出した値）。全国順位の計算に使う
+const NORM=[[14.8,2.34],[21.5,3.14],[28.3,4.04],[34.1,4.63],[39.8,5.14],[45.6,5.6],[51.3,6],[57,6.32],[62.6,6.54],[68.1,6.64],[73.4,6.62],[78.3,6.42]];
+// 12年目の評判で結末が決まる
+const ENDS=['closed','town','local','queue','famous','chain','star','world','legend'];
+const EMO={closed:'🏮',town:'🍥',local:'🍜',queue:'🚶',famous:'📺',chain:'🗾',star:'⭐',world:'🌏',legend:'👑'};
+
+// ===== 言語：サイトと共通の設定（beg-lang）。#en / #ja でも切り替え可 =====
+let lang='ja';try{lang=localStorage.getItem('beg-lang')||(/^ja/i.test(navigator.language||'ja')?'ja':'en')}catch(e){}
+if(location.hash==='#en'||location.hash==='#ja')lang=location.hash.slice(1);
+const TX={
+ ja:{doc:'ラーメン屋スロット',name:'ラーメン屋スロット',ttl:'<small>ラーメン屋</small><span>スロット</span>',
+  kicker:'見習いから、伝説の一杯まで',lead:'1回まわせば、1年すすむ。\n12年後、きみの店はどうなっている？',
+  start:'店をはじめる',records:'店の記録',badges:'実績',help:'遊び方',quit:'タイトルへ',
+  sound:on=>on?'音：ON':'音：OFF',langBtn:'EN',langLabel:'Switch to English',
+  support:'☕ 開発者を応援する（$1〜）',note:'店名・出来事はすべて架空です',
+  flow:['修業','独立','開業','雑誌の取材','ラーメンフェス','12年目'],
+  stat:{soup:'スープ',noodle:'麺',topping:'具',service:'接客',biz:'経営',grit:'根性'},
+  year:y=>y+'年目',of:'/ 12',rankL:'全国2万軒中',rank:n=>n.toLocaleString()+'位',score:'評判',
+  cust:n=>'1日 '+n+'人',custL:'1日のお客さん',slurp:'ススれ！',training:'修業中',
+  spin:'1年まわす',spinning:'とめる',finish:'結果を見る',
+  hintPick:'丼をタップすると、今年の「注力」を選べます',hintFocus:s=>'今年は「'+s+'」に注力。当たりが出やすくなる',
+  focusTag:'注力',w2:'味の要 ×2',
+  cp:{3:'独立',6:'雑誌',9:'フェス',12:'結末'},
+  ok:'つぎへ',again:'もう一度',close:'閉じる',toTitle:'タイトルへ',
+  // 独立試験
+  cp3h:'3年目　独立試験',cp3:g=>'師匠「'+({S:'言うことなし。おまえの店を出せ。',A:'よくやった。胸を張って行ってこい。',B:'まあ、いいだろう。あとは客が教えてくれる。',C:'……まだまだだが、行ってこい。'})[g]+'」',
+  grade:'師匠の評価',shopType:'開く店',
+  shops:{stall:'屋台',small:'小さな店',station:'駅前の店'},
+  styleH:'どんなラーメンで勝負する？',styleP:'選んだ味の「要」になる2つの能力は、評判に2倍効きます。',
+  sty:{shoyu:['醤油','王道の一杯。スープと接客が評判を決める'],miso:['味噌','具だくさんで体があたたまる。具と根性が決め手'],tonkotsu:['豚骨','濃厚スープに細麺。スープと麺がものを言う'],shio:['塩','すっきり上品。具と接客で差がつく'],tsukemen:['つけ麺','太麺が主役。麺と経営がカギ']},
+  styleShort:s=>TX.ja.sty[s][0],
+  cp6h:'6年目　グルメ雑誌の取材',cp6:n=>['「可もなく不可もなく」と書かれた。','「通う理由がある店」と書かれた。','「わざわざ行く価値あり」と書かれた。','「この街に来たら必ず」と書かれた。','「今年いちばんの一杯」と表紙を飾った！'][n-1],
+  cp9h:'9年目　ラーメンフェス出店',cp9:n=>'出店50軒のうち '+n+'位！'+(n===1?' 優勝だ！':n<=3?' 表彰台に立った！':n<=10?' 上位に食いこんだ。':' 来年こそは。'),
+  endH:'12年目　きみの店は……',
+  end:{closed:['のれんを下ろす','12年目の冬、店をたたんだ。それでも、あの一杯を覚えている客がいる。'],
+   town:['町のラーメン屋','毎日同じ顔ぶれが、同じ一杯を頼む。それで十分だった。'],
+   local:['地元の人気店','昼どきは満席。「あそこのラーメン」で話が通じる店になった。'],
+   queue:['行列のできる店','開店前から行列。スープがなくなりしだい閉店です。'],
+   famous:['テレビが来る名店','取材の電話が鳴りやまない。全国から客がやってくる。'],
+   chain:['全国チェーン','のれん分けを重ね、北から南まで同じ味が届くようになった。'],
+   star:['星付きの一杯','カウンター8席の小さな店が、ガイドブックで星をとった。'],
+   world:['世界へ','ニューヨークに支店を出した。ラーメンは国境をこえる。'],
+   legend:['伝説の一杯','スープ・麺・具、すべてが極まった。この味は語り継がれる。']},
+  final:'最終の評判',best:'過去最高',
+  shareHead:'結果をシェア',copy:'コピー',copied:'コピー済み',hold:'上の文を長押し',
+  share:(e,s,r)=>'ラーメン屋スロットで「'+e+'」になった！\n'+s+'ラーメン／全国2万軒中 '+r+'\nあなたの店はどうなる？\n#ラーメン屋スロット',
+  recH:'店の記録',recNone:'まだ記録がありません。',recBest:'最高の結末',
+  badgeH:'実績',newBadge:n=>'実績「'+n+'」を達成！',
+  bx:[['虹の一振り','虹色のリールを出す'],['極めし者','能力を100にする'],['五つの味','5つの味すべてで店を出す'],['五つ星','雑誌で★5をとる'],['日本一','12年目に全国1位になる']],
+  endCond:e=>'結末「'+e+'」を見る',
+  helpH:'遊び方',
+  helpL:['「1年まわす」を押すと、6つのリールが回って能力が上がります。12回で12年です。','丼をタップすると、その年の「注力」を選べます。注力したリールは伸びが1.5倍で、金・虹の当たりも出やすくなります。','3年目に独立。どんなラーメンで勝負するかを選びます。味ごとに、評判に2倍効く能力が2つあります。','6年目に雑誌の取材、9年目にラーメンフェス。12年目の評判で、店の行く末が決まります。','結末は9種類。根性が足りないと、店が続かないことも……'],
+  ev:'今年の出来事'},
+ en:{doc:'Ramen Shop Slot',name:'Ramen Shop Slot',ttl:'<small>Ramen Shop</small><span>Slot</span>',
+  kicker:'From apprentice to a legendary bowl',lead:'One spin, one year.\nTwelve years from now, what will your shop be?',
+  start:'Open your shop',records:'Records',badges:'Achievements',help:'How to play',quit:'Title',
+  sound:on=>on?'Sound: ON':'Sound: OFF',langBtn:'日本語',langLabel:'日本語に切り替える',
+  support:'☕ Support the developer ($1+)',note:'All shops and events are fictional',
+  flow:['Training','Going solo','Opening','Magazine','Ramen Fest','Year 12'],
+  stat:{soup:'Soup',noodle:'Noodles',topping:'Toppings',service:'Service',biz:'Business',grit:'Grit'},
+  year:y=>'Year '+y,of:'/ 12',rankL:'Rank of 20,000 shops',rank:n=>'#'+n.toLocaleString('en-US'),score:'Reputation',
+  cust:n=>n+' guests/day',custL:'Guests a day',slurp:'SLURP!',training:'In training',
+  spin:'Spin a year',spinning:'Stop',finish:'See the result',
+  hintPick:'Tap a bowl to choose this year\'s focus',hintFocus:s=>'Focusing on '+s+' this year — better odds of a hit',
+  focusTag:'FOCUS',w2:'Key ×2',
+  cp:{3:'Solo',6:'Mag',9:'Fest',12:'End'},
+  ok:'Next',again:'Play again',close:'Close',toTitle:'Title',
+  cp3h:'Year 3 — Going solo',cp3:g=>'Your master: "'+({S:'Nothing more to teach you. Open your own shop.',A:'Well done. Go with your head held high.',B:'Good enough. Your customers will teach you the rest.',C:'...You\'re not ready, but go anyway.'})[g]+'"',
+  grade:'Master\'s grade',shopType:'Your shop',
+  shops:{stall:'Food stall',small:'Small shop',station:'Shop by the station'},
+  styleH:'What kind of ramen will you serve?',styleP:'The two key skills of your style count double toward your reputation.',
+  sty:{shoyu:['Shoyu','The classic bowl. Soup and service decide your name.'],miso:['Miso','Hearty and warming. Toppings and grit are key.'],tonkotsu:['Tonkotsu','Rich broth, thin noodles. Soup and noodles do the talking.'],shio:['Shio','Clean and refined. Toppings and service set you apart.'],tsukemen:['Tsukemen','Thick dipping noodles. Noodles and business are key.']},
+  styleShort:s=>TX.en.sty[s][0],
+  cp6h:'Year 6 — A food magazine visits',cp6:n=>['They called it "neither good nor bad."','They called it "a shop worth coming back to."','They called it "worth the trip."','They called it "a must if you\'re in town."','You made the cover: "Bowl of the Year"!'][n-1],
+  cp9h:'Year 9 — Ramen Fest',cp9:n=>'You placed #'+n+' of 50 shops!'+(n===1?' You won!':n<=3?' On the podium!':n<=10?' A top-ten finish.':' Next year for sure.'),
+  endH:'Year 12 — Your shop became...',
+  end:{closed:['Closing the Curtain','You closed the shop in the winter of year 12. Still, some people remember that bowl.'],
+   town:['The Neighborhood Shop','The same faces order the same bowl every day. That was enough.'],
+   local:['Local Favorite','Full at lunchtime. Everyone in town knows "that ramen place."'],
+   queue:['The Shop With a Line','A line forms before opening. Closed when the soup runs out.'],
+   famous:['Famous on TV','The phone never stops ringing. Guests come from all over Japan.'],
+   chain:['Nationwide Chain','Branch after branch, the same taste now reaches every corner of Japan.'],
+   star:['A Starred Bowl','A tiny eight-seat counter earned a star in the guidebook.'],
+   world:['Going Global','You opened a branch in New York. Ramen knows no borders.'],
+   legend:['The Legendary Bowl','Soup, noodles, toppings — all perfected. This taste will be talked about for years.']},
+  final:'Final reputation',best:'Best ever',
+  shareHead:'Share your result',copy:'Copy',copied:'Copied',hold:'Long-press the text above',
+  share:(e,s,r)=>'My shop in Ramen Shop Slot became "'+e+'"!\n'+s+' ramen / '+r+' of 20,000 shops\nWhat will your shop become?\n#RamenShopSlot',
+  recH:'Records',recNone:'No records yet.',recBest:'Best ending',
+  badgeH:'Achievements',newBadge:n=>'Achievement: '+n+'!',
+  bx:[['Rainbow Spin','Hit a rainbow reel'],['Mastery','Raise a skill to 100'],['Five Flavors','Open a shop with all 5 styles'],['Five Stars','Get 5 stars from the magazine'],['Number One','Be #1 in Japan in year 12']],
+  endCond:e=>'Reach the "'+e+'" ending',
+  helpH:'How to play',
+  helpL:['Press "Spin a year" and six reels spin to raise your skills. Twelve spins, twelve years.','Tap a bowl to set that year\'s focus. A focused reel grows 1.5× and hits gold or rainbow more often.','In year 3 you go solo and choose your ramen style. Each style has two key skills that count double.','A magazine visits in year 6, Ramen Fest is in year 9, and your reputation in year 12 decides your shop\'s fate.','There are nine endings. Without enough grit, your shop may not last...'],
+  ev:'This year'}
+};
+const L=k=>{const v=TX[lang][k];return v===undefined?TX.ja[k]:v};
+const sname=k=>L('stat')[k];
+
+// 1年ごとの出来事
+const EVT={
+ train:[[{grit:3},'師匠にどなられた。でも負けない','Your master yelled at you. You didn\'t give up'],[{soup:3},'寸胴を一晩じゅう見張った','You watched the stockpot all night'],[{noodle:3},'製麺機の扱いをおぼえた','You learned to run the noodle machine'],[{topping:2,service:1},'つくったまかないが好評だった','Your staff meal was a hit'],[{grit:-2},'寝坊して大目玉をくらった','You overslept and got a scolding'],[{biz:2},'仕入れの帳簿をまかされた','You were put in charge of the books']],
+ open:[[{service:4},'SNSでバズった！','You went viral on social media!'],[{grit:3,biz:-2},'台風で客ゼロの日が続いた','A typhoon left the shop empty for days'],[{biz:-3,grit:2},'となりに大手チェーンが出店してきた','A big chain opened right next door'],[{service:3},'毎日来てくれる常連さんができた','A regular started coming every day'],[{noodle:3,biz:2},'限定麺が大当たり','Your limited-edition noodles were a smash'],[{soup:-3},'寸胴をひっくり返した……','You knocked over the stockpot...'],[{service:2,biz:2},'有名人がお忍びで来店','A celebrity dropped by in secret'],[{biz:-3},'仕入れ値が高くなった','Ingredient prices went up'],[{soup:3,grit:1},'深夜まで仕込みを研究した','You studied your prep until late at night'],[{topping:4},'チャーシューの新しい焼き方を発見','You found a new way to sear chashu'],[{service:-2,biz:1},'行列のことで近所ともめた','The line caused trouble with the neighbors'],[{topping:2,soup:2},'農家さんと直接取引をはじめた','You started buying straight from a farm']]
+};
+
+// ===== 保存 =====
+const ls={get(k,d){try{const v=localStorage.getItem('ramen-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ramen-'+k,JSON.stringify(v))}catch(e){}}};
+let owned=ls.get('badges',[]),logs=ls.get('log',[]),usedStyles=ls.get('styles',[]);
+const BADGE_N=ENDS.length+5;
+function badgeName(i){return i<ENDS.length?L('end')[ENDS[i]][0]:L('bx')[i-ENDS.length][0]}
+function award(i){if(owned.includes(i))return;owned.push(i);ls.set('badges',owned);toast(L('newBadge')(badgeName(i)));snd('badge')}
+
+// ===== 計算 =====
+function score(st,style){const w=style?STYLES[style]:[];let s=0,n=0;for(const k of STATS){const m=w.includes(k)?2:1;s+=st[k]*m;n+=m}return s/n}
+function phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function pct(s,y){const[m,sd]=NORM[Math.max(0,y-1)];return phi((s-m)/sd)}
+function rankOf(s,y){return Math.max(1,Math.min(SHOPS,Math.round(SHOPS*(1-pct(s,y)))))}
+function customers(s){return Math.round(4*Math.exp(s/22))}
+const BASE=[0,1,2,3,3,4,5,6,7,9];
+function roll(focus){const p=Math.random(),g=focus?.2:.08,rb=focus?.05:.015;let b=BASE[R(0,BASE.length-1)],kind='n',v=b;
+  if(p<rb){kind='r';v=b+16}else if(p<rb+g){kind='g';v=b*2+4}
+  if(focus)v=Math.ceil(v*1.5);return{v,kind}}
+function endingOf(st,s){
+  if(st.grit<20&&s<79)return'closed';
+  if(s>=90.5){if(st.soup>=95&&st.noodle>=95&&st.topping>=95)return'legend';return st.biz>=80?'world':'star'}
+  if(st.soup>=97&&st.noodle>=97&&st.topping>=97)return'legend';
+  if(s>=86.5)return st.biz>=75?'chain':'star';
+  if(s>=83)return'famous';if(s>=79)return'queue';if(s>=75)return'local';if(s>=69)return'town';return'closed'}
+
+// ===== 画面 =====
+let G=null,spinning=false,skip=false;
+function buildReels(){$('reels').innerHTML=STATS.map(k=>'<button class="reel" type="button" data-k="'+k+'"><span class="tag"></span><span class="rl"><i>'+ICON[k]+'</i><b></b><em class="w2"></em></span><span class="win"><span class="num">—</span></span><span class="bar"><span></span></span><span class="rv"><b>0</b>/100</span></button>').join('')}
+function renderReels(){document.querySelectorAll('.reel').forEach(el=>{const k=el.dataset.k;el.querySelector('.rl b').textContent=sname(k);
+  el.querySelector('.tag').textContent=L('focusTag');el.querySelector('.w2').textContent=G&&G.style&&STYLES[G.style].includes(k)?'★×2':'';
+  if(G){el.querySelector('.rv b').textContent=G.st[k];el.querySelector('.bar span').style.width=G.st[k]+'%';el.classList.toggle('focus',G.focus===k)}})}
+function render(){if(!G)return;const y=G.y,s=score(G.st,G.style);
+  $('yearL').innerHTML=esc(L('year')(Math.max(1,y)))+'<em>'+L('of')+'</em>';
+  $('shopL').textContent=G.style?L('shops')[G.shop]+' · '+L('styleShort')(G.style)+' · '+L('cust')(customers(s)):L('training');
+  $('rankV').textContent=y?L('rank')(rankOf(s,y)):'—';
+  $('scoreL').textContent=L('score');$('scoreV').textContent=y?s.toFixed(1):'—';
+  $('hint').textContent=G.focus?L('hintFocus')(sname(G.focus)):L('hintPick');
+  $('spinBtn').textContent=spinning?L('spinning'):G.y>=YEARS?L('finish'):L('spin');
+  $('tl').innerHTML=Array.from({length:YEARS},(_,i)=>{const n=i+1,cp=L('cp')[n];return'<span class="'+(n<=y?'done ':'')+(cp?'cp':'')+'"'+(cp?' data-l="'+esc(cp)+'"':'')+'></span>'}).join('');
+  renderReels()}
+function showEvent(e){if(!e){$('event').innerHTML='';return}
+  const fx=Object.entries(e[0]).map(([k,v])=>sname(k)+(v>0?'+':'')+v).join(' ');
+  $('event').innerHTML='<span>'+esc(lang==='ja'?e[1]:e[2])+'</span><span class="fx">'+esc(fx)+'</span>'}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+
+// ===== ダイアログ =====
+const dlg=$('dlg');let dlgLock=false;
+dlg.addEventListener('cancel',e=>{if(dlgLock)e.preventDefault()});
+function openDlg(html,lock){$('dlgIn').innerHTML=html;dlgLock=!!lock;if(!dlg.open)dlg.showModal();$('dlgIn').scrollTop=0}
+function closeDlg(){if(dlg.open)dlg.close()}
+function waitBtn(sel){return new Promise(r=>{$('dlgIn').querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>r(b.dataset.v),{once:true}))})}
+
+// ===== 1年まわす =====
+function sleep(ms){return new Promise(r=>{const t0=performance.now(),id=setInterval(()=>{if(skip||performance.now()-t0>=ms){clearInterval(id);r()}},16)})}
+async function spin(){
+  if(spinning){skip=true;return}
+  if(G.y>=YEARS){await finale();return}
+  spinning=true;skip=false;ensureAC();bgmStart();G.y++;render();showEvent(null);
+  const res={};STATS.forEach(k=>res[k]=roll(G.focus===k));
+  const cards=[...document.querySelectorAll('.reel')];const stopped=new Set();
+  cards.forEach(c=>{c.classList.remove('gold','rain');c.querySelector('.win').parentElement.classList.add('spin');c.querySelector('.num').classList.remove('on')});
+  const tick=setInterval(()=>{cards.forEach(c=>{if(!stopped.has(c))c.querySelector('.num').textContent='+'+R(0,9)});snd('tick')},70);
+  for(let i=0;i<cards.length;i++){const c=cards[i],k=c.dataset.k,r=res[k];
+    await sleep(i===0?520:240);if(r.kind!=='n')await sleep(380);
+    stopped.add(c);c.classList.remove('spin');const n=c.querySelector('.num');n.textContent='+'+r.v;n.classList.add('on');
+    if(r.kind==='g'){c.classList.add('gold');snd('gold')}else if(r.kind==='r'){c.classList.add('rain');snd('rain');award(ENDS.length)}else snd('stop');
+    G.st[k]=Math.min(100,G.st[k]+r.v+(G.y<=3?1:0));c.querySelector('.rv b').textContent=G.st[k];c.querySelector('.bar span').style.width=G.st[k]+'%'}
+  clearInterval(tick);
+  // 出来事
+  if(Math.random()<.7){const pool=G.y<=3?EVT.train:EVT.open,e=pool[R(0,pool.length-1)];
+    for(const[k,v]of Object.entries(e[0]))G.st[k]=Math.max(0,Math.min(100,G.st[k]+v));showEvent(e)}
+  if(STATS.some(k=>G.st[k]>=100))award(ENDS.length+1);
+  spinning=false;skip=false;render();
+  await sleep(250);
+  if(G.y===3)await cp3();else if(G.y===6)await cp6();else if(G.y===9)await cp9();else if(G.y===12)await finale();
+}
+async function cp3(){const s=score(G.st,null),p=pct(s,3),g=p>=.9?'S':p>=.6?'A':p>=.25?'B':'C';
+  G.shop=G.st.biz<22?'stall':G.st.biz<32?'small':'station';snd('judge');
+  openDlg('<h3>'+esc(L('cp3h'))+'</h3><div class="em">'+g+'</div><p>'+esc(L('cp3')(g))+'</p><div class="kv"><div>'+esc(L('grade'))+'<b>'+g+'</b></div><div>'+esc(L('shopType'))+'<b>'+esc(L('shops')[G.shop])+'</b></div><div>'+esc(L('rankL'))+'<b>'+esc(L('rank')(rankOf(s,3)))+'</b></div></div><div class="acts"><button class="pri" data-v="1">'+esc(L('ok'))+'</button></div>',true);
+  await waitBtn('button');
+  openDlg('<h3>'+esc(L('styleH'))+'</h3><p>'+esc(L('styleP'))+'</p><div class="styles">'+STYLE_IDS.map(id=>{const[n,d]=L('sty')[id];return'<button type="button" data-v="'+id+'"><b>'+esc(n)+'</b>　<small style="display:inline">★ '+STYLES[id].map(sname).join('・')+'</small><small>'+esc(d)+'</small></button>'}).join('')+'</div>',true);
+  G.style=await waitBtn('.styles button');snd('stop');closeDlg();
+  if(!usedStyles.includes(G.style)){usedStyles.push(G.style);ls.set('styles',usedStyles)}
+  if(STYLE_IDS.every(s=>usedStyles.includes(s)))award(ENDS.length+2);
+  render()}
+async function cp6(){const s=score(G.st,G.style),p=pct(s,6),n=p>=.97?5:p>=.85?4:p>=.55?3:p>=.2?2:1;G.stars=n;snd(n>=4?'fanfare':'judge');if(n===5)award(ENDS.length+3);
+  openDlg('<h3>'+esc(L('cp6h'))+'</h3><div class="stars">'+'★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span></div><p>'+esc(L('cp6')(n))+'</p><div class="acts"><button class="pri" data-v="1">'+esc(L('ok'))+'</button></div>',true);
+  await waitBtn('button');closeDlg()}
+async function cp9(){const s=score(G.st,G.style),p=pct(s,9),n=Math.max(1,Math.min(50,Math.ceil(50*(1-p))));G.fest=n;snd(n<=3?'fanfare':'judge');
+  openDlg('<h3>'+esc(L('cp9h'))+'</h3><div class="em">'+(n===1?'🏆':n<=3?'🥇':'🎪')+'</div><p>'+esc(L('cp9')(n))+'</p><div class="acts"><button class="pri" data-v="1">'+esc(L('ok'))+'</button></div>',true);
+  await waitBtn('button');closeDlg()}
+let lastEnd=null;
+async function finale(){const s=score(G.st,G.style),r=rankOf(s,12),e=endingOf(G.st,s);
+  if(!G.done){G.done=true;award(ENDS.indexOf(e));if(r===1)award(ENDS.length+4);
+    logs.unshift({d:Date.now(),e,s:G.style,r,sc:+s.toFixed(1)});logs=logs.slice(0,50);ls.set('log',logs)}
+  lastEnd={e,s,r,style:G.style};bgmStop();await slurp();snd(e==='closed'?'bad':'end');showEnding()}
+// 結果の前の「ススれ！」演出（タップで飛ばせる）
+function slurp(){return new Promise(res=>{const el=$('slurp');el.querySelector('b').textContent=L('slurp');el.hidden=false;void el.offsetWidth;el.classList.add('on');snd('slurp');
+  let done=false;const fin=()=>{if(done)return;done=true;el.classList.remove('on');el.hidden=true;res()};el.addEventListener('click',fin,{once:true});setTimeout(fin,1900)})}
+function showEnding(){const{e,s,r,style}=lastEnd,[t,d]=L('end')[e];
+  const txt=L('share')(t,L('styleShort')(style),L('rank')(r));
+  openDlg('<h3>'+esc(L('endH'))+'</h3><div class="em">'+EMO[e]+'</div><h4>'+esc(t)+'</h4><p>'+esc(d)+'</p>'+
+   '<div class="kv"><div>'+esc(L('final'))+'<b>'+s.toFixed(1)+'</b></div><div>'+esc(L('rankL'))+'<b>'+esc(L('rank')(r))+'</b></div><div>'+esc(L('custL'))+'<b>'+customers(s)+'</b></div></div>'+
+   '<div class="sh"><h3>'+esc(L('shareHead'))+'</h3><textarea id="shText" readonly>'+esc(txt+'\n'+URL_GAME)+'</textarea><div class="btns"><a class="shX" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(URL_GAME)+'">X</a><a class="shL" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(URL_GAME)+'&text='+encodeURIComponent(txt)+'">LINE</a><button class="shC" id="shCopy" type="button">'+esc(L('copy'))+'</button></div></div>'+
+   '<div class="acts"><button class="pri" data-v="again">'+esc(L('again'))+'</button><button data-v="title">'+esc(L('toTitle'))+'</button></div>',true);
+  $('shCopy').addEventListener('click',async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText($('shText').value);b.textContent=L('copied')}catch(err){b.textContent=L('hold');$('shText').select()}});
+  waitBtn('.acts button').then(v=>{closeDlg();lastEnd=null;if(v==='again')newGame();else toTitle()})}
+
+// ===== タイトル・記録・実績 =====
+function newGame(){G={y:0,st:{},focus:null,style:null,shop:null,done:false};STATS.forEach(k=>G.st[k]=R(4,12));
+  $('title').hidden=true;$('game').hidden=false;showEvent(null);
+  document.querySelectorAll('.reel').forEach(c=>{c.classList.remove('gold','rain','spin');const n=c.querySelector('.num');n.textContent='—';n.classList.remove('on')});
+  render();ensureAC();bgmStart();snd('stop');scrollTo({top:0})}
+function toTitle(){G=null;spinning=false;bgmStop();$('game').hidden=true;$('title').hidden=false;scrollTo({top:0})}
+function showRecords(){const best=logs.length?logs.reduce((a,b)=>ENDS.indexOf(b.e)>ENDS.indexOf(a.e)||(b.e===a.e&&b.r<a.r)?b:a):null;
+  const dt=t=>{const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()};
+  openDlg('<h3>'+esc(L('recH'))+'</h3>'+(best?'<p>'+esc(L('recBest'))+'：'+EMO[best.e]+' <b>'+esc(L('end')[best.e][0])+'</b>（'+esc(L('rank')(best.r))+'）</p><ul class="log">'+logs.slice(0,30).map(g=>'<li><span>'+EMO[g.e]+'</span><span>'+esc(L('end')[g.e][0])+'</span><span>'+esc(L('styleShort')(g.s))+' · '+esc(L('rank')(g.r))+' · '+dt(g.d)+'</span></li>').join('')+'</ul>':'<p>'+esc(L('recNone'))+'</p>')+'<div class="acts"><button data-v="1">'+esc(L('close'))+'</button></div>');
+  waitBtn('.acts button').then(closeDlg)}
+function showBadges(){const list=[...ENDS.map((e,i)=>({i,n:L('end')[e][0],c:L('endCond')(L('end')[e][0])})),...L('bx').map((b,j)=>({i:ENDS.length+j,n:b[0],c:b[1]}))];
+  openDlg('<h3>'+esc(L('badgeH'))+' '+owned.length+'/'+BADGE_N+'</h3><div class="badges">'+list.map(b=>{const on=owned.includes(b.i);return'<div class="'+(on?'on':'')+'"><b>'+(on?esc(b.n):'？？？')+'</b>'+esc(b.c)+'</div>'}).join('')+'</div><div class="acts"><button data-v="1">'+esc(L('close'))+'</button></div>');
+  waitBtn('.acts button').then(closeDlg)}
+function showHelp(){openDlg('<h3>'+esc(L('helpH'))+'</h3><ol class="help">'+L('helpL').map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><div class="acts"><button data-v="1">'+esc(L('close'))+'</button></div>');waitBtn('.acts button').then(closeDlg)}
+
+// ===== 音（効果音もBGMもその場で合成） =====
+let AC=null,MASTER=null,MUS=null,soundOn=ls.get('sound',true);
+function ensureAC(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=soundOn?1:0;MASTER.connect(AC.destination);MUS=AC.createGain();MUS.gain.value=.5;MUS.connect(MASTER)}catch(e){return false}}
+  if(AC.state==='suspended')AC.resume();return true}
+const NT=n=>440*Math.pow(2,(n-69)/12);
+function osc(f,t,d,v,type='triangle',f2,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest||MASTER);o.start(t);o.stop(t+d+.03)}
+let NOISE=null;
+function noise(t,d,v,hp,dest){if(!NOISE){NOISE=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const a=NOISE.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;f.type='highpass';f.frequency.value=hp;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(dest||MASTER);s.start(t);s.stop(t+d+.02)}
+function taiko(t,v,dest){osc(110,t,.25,v,'sine',48,dest);noise(t,.05,v*.4,600,dest)}
+function snd(kind){if(!AC||!soundOn)return;const t=AC.currentTime;
+  if(kind==='tick')osc(1200,t,.02,.015,'square');
+  if(kind==='stop'){noise(t,.05,.18,2500);osc(320,t,.09,.08,'sine',160)}
+  if(kind==='gold'){noise(t,.05,.18,2500);[1319,1760,2093].forEach((f,i)=>osc(f,t+i*.06,.35,.06,'square'))}
+  if(kind==='rain'){[62,64,67,69,71,74,76,79,81,83,86].forEach((m,i)=>osc(NT(m+12),t+i*.035,.3,.05,'square'));osc(NT(50),t,.9,.1,'sawtooth',NT(74))}
+  if(kind==='judge'){taiko(t,.4);taiko(t+.18,.3);taiko(t+.36,.45)}
+  if(kind==='badge'){[76,79,83,88].forEach((m,i)=>osc(NT(m),t+i*.08,.3,.06,'square'))}
+  if(kind==='fanfare'||kind==='end'){taiko(t,.4);[[62,0],[67,.14],[69,.28],[74,.42],[71,.6],[74,.72],[79,.86]].forEach(([m,d])=>{osc(NT(m+12),t+d,.4,.08,'square');osc(NT(m),t+d,.4,.06,'triangle')});taiko(t+.86,.5)}
+  if(kind==='slurp'){taiko(t,.5);noise(t,.01,.0001,100);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=true;f.type='bandpass';f.Q.value=3;
+    f.frequency.setValueAtTime(500,t+.15);f.frequency.exponentialRampToValueAtTime(3500,t+.9);g.gain.setValueAtTime(.0001,t+.15);g.gain.linearRampToValueAtTime(.35,t+.3);g.gain.setValueAtTime(.35,t+.75);g.gain.exponentialRampToValueAtTime(.0001,t+1);
+    s.connect(f);f.connect(g);g.connect(MASTER);s.start(t+.15);s.stop(t+1.05);taiko(t+1.1,.45)}
+  if(kind==='bad'){[[69,0],[67,.25],[64,.5],[62,.8]].forEach(([m,d])=>osc(NT(m),t+d,.5,.08,'triangle'));taiko(t+.8,.3)}
+}
+// BGM：屋台の夜をイメージした、ヨナ抜き（D・E・G・A・B）の明るいループ。太鼓とシェイカーつき
+const ROOT=[50,43,45,40,50,47,43,45];
+const MEL=[[74,,76,,74,,71,,69,,71,,74,,,,],[76,,79,,76,,74,,71,,69,,67,,,,],[69,,71,,74,,76,,74,,71,,69,,67,,],[64,,67,,69,,71,,69,,,,67,,,,],
+           [74,,76,,79,,81,,79,,76,,74,,,,],[76,,74,,71,,74,,76,,79,,76,,,,],[74,,71,,69,,67,,69,,71,,74,,,,],[71,,69,,67,,64,,62,,,,,,,,]];
+let bgmOn=false,bgmStep=0,bgmNext=0,bgmTimer=null;
+function bgmTick(){if(!AC)return;const st=60/112/4;
+  while(bgmNext<AC.currentTime+.15){const t=bgmNext,i=bgmStep%128,bar=Math.floor(i/16)%8,s=i%16,r=ROOT[bar];
+    if(s===0||s===8)taiko(t,.22,MUS);if(s===14)taiko(t,.1,MUS);
+    if(s%4===0)osc(NT(r-12),t,st*3.4,.13,'triangle',null,MUS);
+    if(s%4===2)osc(NT(r+7),t,st*1.2,.05,'triangle',null,MUS);
+    if(s%2===1)noise(t,.04,.05,6000,MUS);
+    const m=MEL[bar][s];if(m){osc(NT(m),t,st*(MEL[bar][s+2]?1.9:3.5),.06,'square',null,MUS);osc(NT(m+12),t,st*.8,.015,'sine',null,MUS)}
+    bgmStep++;bgmNext+=st}}
+function bgmStart(){if(!ensureAC()||bgmOn||!soundOn)return;bgmOn=true;bgmNext=AC.currentTime+.08;MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setValueAtTime(.5,AC.currentTime);bgmTimer=setInterval(bgmTick,40);bgmTick()}
+function bgmStop(){if(!bgmOn)return;bgmOn=false;clearInterval(bgmTimer);if(AC){MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setValueAtTime(.5,AC.currentTime);MUS.gain.linearRampToValueAtTime(.0001,AC.currentTime+.25);setTimeout(()=>{if(!bgmOn&&AC)MUS.gain.setValueAtTime(.5,AC.currentTime)},300)}}
+function setSound(on){soundOn=on;ls.set('sound',on);if(MASTER)MASTER.gain.value=on?1:0;$('soundBtn').textContent=L('sound')(on);if(on&&G&&!$('game').hidden)bgmStart();if(!on)bgmStop()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else if(G&&!$('game').hidden&&!lastEnd)bgmStart()});
+
+// ===== 言語の反映 =====
+function applyLang(){document.documentElement.lang=lang;document.title=L('doc');$('ttl').innerHTML=L('ttl');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=L(el.dataset.i18n)});
+  $('flow').innerHTML=L('flow').map(t=>'<li>'+esc(t)+'</li>').join('');
+  const b=$('langBtn');b.textContent=L('langBtn');b.setAttribute('aria-label',L('langLabel'));$('soundBtn').textContent=L('sound')(soundOn);
+  renderReels();render();if(lastEnd&&dlg.open)showEnding()}
+
+// ===== 入力 =====
+$('reels').addEventListener('click',e=>{const c=e.target.closest('.reel');if(!c||!G||spinning||G.y>=YEARS)return;const k=c.dataset.k;G.focus=G.focus===k?null:k;snd('tick');render()});
+$('spinBtn').addEventListener('click',()=>{if(G)spin()});
+$('startBtn').addEventListener('click',newGame);
+$('quitBtn').addEventListener('click',()=>{if(!spinning)toTitle()});
+$('home').addEventListener('click',()=>{if(!spinning&&!dlgLock)toTitle()});
+$('recBtn').addEventListener('click',showRecords);
+$('badgeBtn').addEventListener('click',showBadges);
+$('helpBtn').addEventListener('click',()=>{if(!dlgLock)showHelp()});
+$('soundBtn').addEventListener('click',()=>{ensureAC();setSound(!soundOn)});
+$('langBtn').addEventListener('click',()=>{lang=lang==='ja'?'en':'ja';try{localStorage.setItem('beg-lang',lang)}catch(err){}applyLang()});
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&G&&!$('game').hidden&&!dlg.open&&document.activeElement?.closest?.('.reel')==null){e.preventDefault();spin()}});
+
+buildReels();applyLang();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+<!-- アクセス解析（GoatCounter・Cookieなし） -->
+<script data-goatcounter="https://blue-earth-games.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
