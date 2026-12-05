@@ -36,6 +36,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 .tools{display:flex;gap:6px}
 .chip{border:0;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;color:var(--dim)}
 .chip:hover{color:var(--ink)}
+.chip,.logo span{white-space:nowrap}
+@media (max-width:420px){.logo{font-size:15px;gap:6px}.logo i{width:22px;height:22px}.tools{gap:4px}.chip{padding:5px 8px;font-size:12px}}
 /* タイトル */
 #title{text-align:center;padding:22px 4px 8px}
 .kicker{display:inline-block;font-size:13px;color:var(--gold);letter-spacing:.08em;border-top:1px solid #f5b94255;border-bottom:1px solid #f5b94255;padding:2px 10px;margin:0 0 14px}
@@ -89,7 +91,7 @@ h1 small{display:block;font-size:.42em;color:var(--cream);margin-top:6px}
 .hint{text-align:center;font-size:12px;color:var(--dim);margin:8px 0 6px;min-height:1.6em}
 .event{min-height:3.2em;margin:4px 0 12px;padding:8px 12px;border-radius:12px;background:#120c17;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;display:flex;align-items:center;gap:8px}
 .event:empty::before{content:"…";color:var(--line)}
-.event .fx{margin-left:auto;font-size:12px;color:var(--gold);white-space:nowrap}
+.event .evfx{margin-left:auto;font-size:12px;color:var(--gold);white-space:nowrap}
 .timeline{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:14px 0 4px}
 .timeline span.sick{background:#7d3fd1}
 .cond{margin:-2px 2px 10px;font-size:13px;font-weight:800;padding:6px 10px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);display:flex;gap:6px;align-items:center}
@@ -228,7 +230,7 @@ body.shake .wrap{animation:shk .45s}
 .meal b{margin-left:auto;font-size:16px;white-space:nowrap}
 .meal b.ok,.lastm b.ok{color:var(--green)}.meal b.ng,.lastm b.ng{color:#ff7b6b}
 .ev{display:flex;gap:8px;font-size:12px;color:var(--dim);margin-top:4px;animation:slidein .45s}
-.ev .fx{margin-left:auto;color:var(--gold);white-space:nowrap}
+.ev .evfx{margin-left:auto;color:var(--gold);white-space:nowrap}
 .gram{text-align:center;font-size:44px;font-weight:800;color:var(--gold);text-shadow:0 0 24px #f5b94288;font-variant-numeric:tabular-nums;margin:4px 0 10px}
 .shop{margin:12px 0;padding:12px;border-radius:12px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--gold)}
 .shop b{display:block;font-size:20px;margin-bottom:4px}.shop p{margin:0 0 8px;font-size:14px}
@@ -278,6 +280,13 @@ body.shake .wrap{animation:shk .45s}
 @keyframes glint{0%{opacity:0;transform:scale(0) rotate(0)}40%{opacity:1;transform:scale(1.4) rotate(45deg)}100%{opacity:.9;transform:scale(1) rotate(90deg)}}
 .glare .beam{opacity:0;animation:beam .5s .35s forwards}
 @keyframes beam{30%{opacity:.9}100%{opacity:0}}
+.garlic{left:50%;top:5vh;width:min(90vw,480px);transform:translateX(-50%);animation:garIn 1.9s cubic-bezier(.2,1.4,.4,1) forwards}
+.garlic svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes garIn{0%{opacity:0;transform:translateX(-50%) translateY(-60%) rotate(-14deg)}22%{opacity:1;transform:translateX(-50%) translateY(0) rotate(-4deg)}85%{opacity:1;transform:translateX(-50%) translateY(0) rotate(-4deg)}100%{opacity:0;transform:translateX(-50%) translateY(6%) rotate(-4deg)}}
+.garlic .shine{animation:spk .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.garlic .stm{animation:stm 1.2s ease-in-out infinite;opacity:.6}
+@keyframes stm{50%{transform:translateY(-8px);opacity:.25}}
+.ninfall{position:fixed;z-index:19;width:9px;height:8px;border-radius:2px;background:linear-gradient(135deg,#fffbe6,#f0d98a 60%,#d9b65a);box-shadow:0 0 4px #fff6;pointer-events:none;animation:fall 1.5s linear forwards}
 .abura{position:fixed;z-index:19;width:14px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#f2ead8 60%,#d9ccb0);box-shadow:0 0 6px #fff8;pointer-events:none;animation:fall 1.6s linear forwards}
 .girlfx{right:-60vw;bottom:0;width:min(78vw,420px);animation:girlIn 2.3s cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes girlIn{0%{right:-60vw}18%{right:2vw}82%{right:2vw;opacity:1}100%{right:4vw;opacity:0}}
@@ -287,7 +296,7 @@ body.shake .wrap{animation:shk .45s}
 @keyframes chop{to{transform:translateY(-10px) rotate(-4deg)}}
 @keyframes mog{to{transform:scale(1.15)}}
 @keyframes spk{to{opacity:.2;transform:scale(.6)}}
-#cut.premium.on .band{animation:cutin 2s cubic-bezier(.2,.9,.3,1) forwards,rain .6s linear infinite}@media (prefers-reduced-motion:reduce){#cut.on .band{animation:none;transform:rotate(-6deg)}.girl *,.glare *{animation:none!important}.glare .glint{opacity:1}.dlg .stars i.on{animation:none;opacity:1;transform:none}}</style>
+#cut.premium.on .band{animation:cutin 2s cubic-bezier(.2,.9,.3,1) forwards,rain .6s linear infinite}@media (prefers-reduced-motion:reduce){#cut.on .band{animation:none;transform:rotate(-6deg)}.girl *,.glare *,.garlic *{animation:none!important}.glare .glint{opacity:1}.dlg .stars i.on{animation:none;opacity:1;transform:none}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -556,7 +565,7 @@ function render(){if(!G||!G.vis)return;const v=G.v;
   renderReels()}
 function showMeal(m,e){if(!m){$('event').innerHTML='';return}
   let h='<div class="meal'+(m.sick?' sickm':'')+'"><span>'+esc(L('order')(G.v,bowlName(m.w),gfmt(m.w)))+(m.sick?' — '+esc(L('sickMeal')):'')+'</span><b class="'+(m.ok?'ok':'ng')+'">'+esc(m.ok?L('ate'):L('retire'))+'</b></div>';
-  if(e){const fx=Object.entries(e[0]).map(([k,v])=>sname(k)+(v>0?'+':'')+v).join(' ');h+='<div class="ev"><span>'+esc(lang==='ja'?e[1]:e[2])+'</span><span class="fx">'+esc(fx)+'</span></div>'}
+  if(e){const fx=Object.entries(e[0]).map(([k,v])=>sname(k)+(v>0?'+':'')+v).join(' ');h+='<div class="ev"><span>'+esc(lang==='ja'?e[1]:e[2])+'</span><span class="evfx">'+esc(fx)+'</span></div>'}
   $('event').innerHTML=h}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
 
@@ -590,6 +599,24 @@ const FX={
    let h='';for(let i=0;i<7;i++){const x=20+i*10;h+='<path style="--d:'+(i*.05)+'s" d="M'+x+' 110 q6 -10 0 -20 t0 -20 t0 -20 t0 -20 t0 -20 t0 -20 t0 -20" vector-effect="non-scaling-stroke"/>'}sv.innerHTML=h;addFx(sv,1800);
    ono(lang==='ja'?'ズルズルッ！':'SLUUURP!',50,62,-6,.1);ono(lang==='ja'?'ワシワシ':'CHEW CHEW',28,30,12,.5);snd('slurp')},
  abura(){if(reduce)return;for(let i=0;i<70;i++){const p=document.createElement('i');p.className='abura';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.animationDelay=Math.random()*.7+'s';p.style.setProperty('--r','0deg');addFx(p,2400)}ono(lang==='ja'?'ギトギト！':'GLISTEN!',50,72,-4,.2)},
+ garlic(){const d=document.createElement('div');d.className='fx garlic';
+   // 刻みニンニクの山（小さなかけらを積む）
+   let bits='';const C=['#fff6d2','#f8e6a6','#f2d784','#fbeebc','#e9c96c'];
+   for(let i=0;i<260;i++){const u=Math.random()*2-1,x=200+u*124,top=152-92*(1-u*u),y=top+Math.pow(Math.random(),2)*(156-top),z=8+Math.random()*7,r=Math.random()*90;
+     bits+='<rect x="'+(x-z/2).toFixed(1)+'" y="'+(y-z/2).toFixed(1)+'" width="'+z.toFixed(1)+'" height="'+(z*.85).toFixed(1)+'" rx="2.5" transform="rotate('+r.toFixed(0)+' '+x.toFixed(1)+' '+y.toFixed(1)+')" fill="'+C[i%5]+'" stroke="#c9a24c" stroke-width=".8"/>'}
+   for(let i=0;i<22;i++){const u=Math.random()*1.6-.8,x=200+u*110,y=150-80*(1-u*u)*Math.random()-4;bits+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(1.5+Math.random()*1.5).toFixed(1)+'" fill="#fff"/>'}
+   d.innerHTML='<svg viewBox="0 0 400 240" aria-hidden="true"><defs>'+
+    '<radialGradient id="gGlow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>'+
+    '<linearGradient id="gSpoon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".5" stop-color="#b9c0cc"/><stop offset="1" stop-color="#6d7482"/></linearGradient></defs>'+
+    '<ellipse cx="200" cy="130" rx="200" ry="110" fill="url(#gGlow)"/>'+
+    '<g class="stm" fill="none" stroke="#fff3d6" stroke-width="5" stroke-linecap="round"><path d="M140 40 q-12 -14 0 -28"/><path d="M200 26 q-12 -14 0 -28"/><path d="M262 40 q-12 -14 0 -28"/></g>'+
+    '<path d="M330 150 L398 64 L388 56 L318 142z" fill="url(#gSpoon)" stroke="#5a606c" stroke-width="2"/>'+
+    '<path d="M56 150 Q200 236 344 150 Q200 176 56 150z" fill="url(#gSpoon)" stroke="#5a606c" stroke-width="3"/>'+
+    '<ellipse cx="200" cy="152" rx="144" ry="20" fill="#8e95a3"/><path d="M72 156 Q200 26 328 156z" fill="#efd27e"/>'+bits+
+    '<g class="shine" fill="#fff"><path d="M120 70 l5 -18 l5 18 l18 5 l-18 5 l-5 18 l-5 -18 l-18 -5z"/><path d="M290 84 l4 -13 l4 13 l13 4 l-13 4 l-4 13 l-4 -13 l-13 -4z"/><path d="M214 42 l3 -10 l3 10 l10 3 l-10 3 l-3 10 l-3 -10 l-10 -3z"/></g></svg>';
+   addFx(d,2100);ono(lang==='ja'?'どっさり！':'PILES!',50,68,-6,.3);
+   if(!reduce)for(let i=0;i<40;i++){const p=document.createElement('i');p.className='ninfall';p.style.left=(20+Math.random()*60)+'vw';p.style.top='18vh';p.style.animationDelay=(.4+Math.random()*.8)+'s';p.style.setProperty('--r',(Math.random()*720-360)+'deg');addFx(p,2400)}
+   setTimeout(()=>snd('gold'),300)},
  glare(){const d=document.createElement('div');d.className='fx glare';
    const eye=(x,f)=>'<g transform="translate('+x+' 0) scale('+f+' 1)">'+
     '<path d="M-90 38 L50 74 L58 54 L-82 18z" fill="#120a08"/>'+
@@ -618,7 +645,7 @@ function stamp(ok){const el=$('stampFx');el.textContent=ok?L('ate'):L('retire');
 // ===== カットイン（予告）10種類。レアなほど出にくく、出たときは当たりが大きい =====
 // [日本語, 日本語の下の行, 英語, 英語の下の行, 見た目, 重み, 出るのに必要な当たりの強さ]
 const CUTS=[
- ['ニンニク入れますか？','……店主がこちらを見ている','Garlic with that?','...the master is watching you','red',40,0],
+ ['ニンニク入れますか？','……店主がこちらを見ている','Garlic with that?','...the master is watching you','red',40,0,'garlic'],
  ['……','店主の無言の圧。鋭い眼光が刺さる','......','The master\'s silent pressure. A piercing glare','dark',25,0,'glare'],
  ['ロット、来ます','6人分の丼が並ぶ','Here comes the batch','Six bowls lined up','blue',15,0,'slurp'],
  ['麺、硬めで','ワシワシの麺をすすれ','Noodles, firm please','Slurp those chewy noodles','green',10,1,'slurp'],
