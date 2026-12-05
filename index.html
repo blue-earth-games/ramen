@@ -140,10 +140,16 @@ dialog::backdrop{background:#07040acc}
 #slurp[hidden]{display:none}
 #slurp>div{text-align:center;position:relative}
 #slurp b{display:block;font-size:clamp(64px,22vw,140px);font-weight:800;line-height:1;color:#fff;-webkit-text-stroke:3px var(--red);text-shadow:0 6px 0 #7e1d16,0 0 40px #f5b942;transform:scale(.2) rotate(-8deg);opacity:0}
-#slurp .bowl2{display:block;font-size:clamp(56px,16vw,96px);margin-top:10px;opacity:0}
+#slurp .bowl2{display:block;margin-top:6px;opacity:0}
 #slurp .steam{position:absolute;left:50%;top:-40px;width:120px;height:60px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,transparent 0 22px,#fff3d655 22px 26px);filter:blur(3px);opacity:0}
 #slurp.on b{animation:slurpIn .5s cubic-bezier(.2,1.6,.4,1) forwards,shake .12s .55s 6}
 #slurp.on .bowl2{animation:fadeUp .4s .3s forwards}
+#slurp .bowl2 svg{display:block;width:clamp(170px,50vw,270px);height:auto;max-height:46vh;margin:0 auto;overflow:visible}
+#slurp b{font-size:clamp(56px,18vw,120px)}
+#slurp .rays{animation:spinr 8s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+#slurp .bname{display:block;font-style:normal;font-weight:800;font-size:15px;color:var(--gold);margin-top:6px;opacity:0}
+#slurp.on .bname{animation:fadeUp .4s .6s forwards}
 #slurp .tapme{display:block;font-style:normal;font-weight:800;font-size:16px;color:var(--cream);margin-top:18px;opacity:0}
 #slurp.on .tapme{animation:fadeUp .4s 1.2s forwards,blink 1.2s 1.6s infinite}
 @keyframes blink{50%{opacity:.35}}
@@ -285,7 +291,7 @@ body.shake .wrap{animation:shk .45s}
 <div id="cut" hidden><div class="band"><b></b><small></small></div></div>
 <div id="flash"></div>
 <div id="stampFx"></div>
-<div id="slurp" hidden><div><span class="steam"></span><b>ススれ！</b><span class="bowl2">🍜</span><em class="tapme" id="tapme">タップしてすする</em></div></div>
+<div id="slurp" hidden><div><span class="steam"></span><b>ススれ！</b><span class="bowl2"></span><em class="bname" id="bname"></em><em class="tapme" id="tapme">タップしてすする</em></div></div>
 
 <script>
 {
@@ -523,8 +529,28 @@ async function finale(){
     logs.unshift({d:Date.now(),e,g:G.best,r,last:m.ok});logs=logs.slice(0,50);ls.set('log',logs);lastEnd={e,r,g:G.best,m}}
   bgmStop();await cutin(bowlName(G.last.w),gfmt(G.last.w),'rain');await cutin(L('tenchi2'),'','red');await slurp();
   snd(G.last.ok?'end':'bad');showEnding()}
+// 最後の一杯のグラム数に応じて、丼の絵を描く（量が多いほどヤサイの山が高く、ブタが増える）
+function bowlSVG(w){const lv=Math.max(0,BOWLS.findIndex(b=>w<b[0])),h=18+lv*lv*3.2+lv*8,top=168-h,pk=[1,1,2,2,3,3,4,5,6][lv],vy=Math.min(0,Math.round(top-70));let s='<svg viewBox="-20 '+vy+' 280 '+(255-vy)+'" aria-hidden="true">';
+  if(lv>=7)s+='<defs><radialGradient id="aura"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs><circle cx="120" cy="'+(top+40)+'" r="120" fill="url(#aura)"/>';
+  if(lv>=8){s+='<g class="rays" style="transform-origin:120px '+(top+40)+'px">';for(let i=0;i<12;i++)s+='<path d="M120 '+(top+40)+' L'+(120+Math.cos(i*Math.PI/6)*200)+' '+(top+40+Math.sin(i*Math.PI/6)*200)+' L'+(120+Math.cos(i*Math.PI/6+.12)*200)+' '+(top+40+Math.sin(i*Math.PI/6+.12)*200)+'z" fill="#fff3d6" opacity=".18"/>';s+='</g>'}
+  // 湯気
+  s+='<g fill="none" stroke="#fff3d6" stroke-width="4" stroke-linecap="round" opacity=".5"><path d="M70 '+(top+10)+' q-10 -16 0 -30 q10 -14 0 -28"/><path d="M175 '+(top+14)+' q-10 -16 0 -30 q10 -14 0 -28"/></g>';
+  if(lv>=6)s+='<path d="M34 170 Q60 '+(150-lv*4)+' 120 '+(152-lv*5)+' Q180 '+(150-lv*4)+' 206 170z" fill="#f6dfa0"/>';
+  // ヤサイの山
+  s+='<path d="M'+(52-lv*2)+' 170 Q'+(90-lv)+' '+(top+h*.45)+' 112 '+(top+6)+' Q120 '+(top-4)+' 128 '+(top+6)+' Q'+(150+lv)+' '+(top+h*.45)+' '+(188+lv*2)+' 170z" fill="#eaf3d2"/>';
+  s+='<g stroke="#b6d47a" stroke-width="3.5" stroke-linecap="round" fill="none">';for(let i=0;i<6+lv;i++){const x=70+((i*37)%100),y0=166,y1=Math.max(top+12,166-(h*.35+((i*29)%(h*.5))));s+='<path d="M'+x+' '+y0+' q'+(i%2?6:-6)+' '+((y1-y0)/2)+' '+(i%2?-4:4)+' '+(y1-y0)+'"/>'}s+='</g>';
+  s+='<ellipse cx="120" cy="'+(top+4)+'" rx="'+(10+lv)+'" ry="6" fill="#7fb24a"/>';
+  // ブタ
+  const ps=[[52,158],[188,158],[70,140],[170,140],[88,122],[152,122]];for(let i=0;i<pk&&i<ps.length;i++){const[x,y]=ps[i],r=16+lv*1.5;s+='<ellipse cx="'+x+'" cy="'+(y-(i>1?lv*2:0))+'" rx="'+r+'" ry="'+(r*.62)+'" fill="#8a4a32"/><path d="M'+(x-r*.6)+' '+(y-(i>1?lv*2:0))+' q'+(r*.6)+' -'+(r*.5)+' '+(r*1.2)+' 0" stroke="#c98a62" stroke-width="3" fill="none"/>'}
+  // ニンニクとアブラ
+  if(lv>=2)s+='<ellipse cx="146" cy="'+(top+h*.55)+'" rx="15" ry="8" fill="#f3e6b0"/><circle cx="141" cy="'+(top+h*.55-2)+'" r="2.5" fill="#e2cf86"/><circle cx="151" cy="'+(top+h*.55+1)+'" r="2.5" fill="#e2cf86"/>';
+  if(lv>=4)for(let i=0;i<4+lv;i++)s+='<circle cx="'+(84+((i*31)%72))+'" cy="'+(top+16+((i*23)%(h*.6)))+'" r="3.5" fill="#fffaf0" opacity=".9"/>';
+  // 丼（量が多いほど大きい）
+  const bw=88+lv*3;s+='<path d="M'+(120-bw)+' 168 h'+(bw*2)+' q-10 70 -'+bw+' 72 q-'+(bw-10)+' -2 -'+bw+' -72z" fill="#e6493b"/><path d="M'+(132-bw)+' 192 h'+(bw*2-24)+'" stroke="#fff3d6" stroke-width="4" stroke-dasharray="12 9" opacity=".7"/>';
+  if(lv>=8)s+='<text x="120" y="'+(top-14)+'" text-anchor="middle" font-size="34">👑</text>';
+  return s+'</svg>'}
 // 結果の前の「ススれ！」演出（タップするまで表示する）
-function slurp(){return new Promise(res=>{const el=$('slurp');el.querySelector('b').textContent=L('slurp');$('tapme').textContent=L('tapme');el.hidden=false;void el.offsetWidth;el.classList.add('on');snd('slurp');
+function slurp(){return new Promise(res=>{const el=$('slurp');el.querySelector('b').textContent=L('slurp');$('tapme').textContent=L('tapme');el.querySelector('.bowl2').innerHTML=bowlSVG(G.last.w);$('bname').textContent=bowlName(G.last.w)+'　'+gfmt(G.last.w);el.hidden=false;void el.offsetWidth;el.classList.add('on');snd('slurp');
   let done=false;const fin=()=>{if(done)return;done=true;el.classList.remove('on');el.hidden=true;res()};el.addEventListener('click',fin,{once:true})})}
 function showEnding(){const{e,r,g,m}=lastEnd,[t,d]=L('end')[e];
   const txt=L('share')(gfmt(g),t,L('rank')(r));
