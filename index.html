@@ -251,6 +251,8 @@ body.shake .wrap{animation:shk .45s}
 #cut.premium{background:#000d}
 #cut.premium .band{background:linear-gradient(90deg,#ff5f6d,#ffc371,#7fd18b,#5ac8fa,#b38cff,#ff5f6d);background-size:200% 100%;padding:34px 0;box-shadow:0 0 0 6px #fff,0 0 80px #fff}
 #cut.premium b{font-size:clamp(40px,12vw,76px)}
+#cut b,#cut small{padding:0 calc(14% + 10px)}
+#cut.long b{font-size:clamp(24px,7vw,46px)}
 #cut::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#fff2 0 2deg,transparent 2deg 9deg);-webkit-mask:radial-gradient(circle,transparent 18%,#000 46%);mask:radial-gradient(circle,transparent 18%,#000 46%);opacity:0;pointer-events:none}
 #cut.on::before{animation:lines .25s steps(2) infinite,linesIn .3s forwards}
 @keyframes lines{to{transform:rotate(4deg)}}
@@ -288,7 +290,7 @@ body.shake .wrap{animation:shk .45s}
 @keyframes stm{50%{transform:translateY(-8px);opacity:.25}}
 .ninfall{position:fixed;z-index:19;width:9px;height:8px;border-radius:2px;background:linear-gradient(135deg,#fffbe6,#f0d98a 60%,#d9b65a);box-shadow:0 0 4px #fff6;pointer-events:none;animation:fall 1.5s linear forwards}
 .abura{position:fixed;z-index:19;width:14px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#f2ead8 60%,#d9ccb0);box-shadow:0 0 6px #fff8;pointer-events:none;animation:fall 1.6s linear forwards}
-.girlfx{right:-60vw;bottom:0;width:min(78vw,420px);animation:girlIn 2.3s cubic-bezier(.2,.9,.3,1) forwards}
+.girlfx{right:-60vw;bottom:3vh;width:min(42vw,26vh,230px);animation:girlIn 2.3s cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes girlIn{0%{right:-60vw}18%{right:2vw}82%{right:2vw;opacity:1}100%{right:4vw;opacity:0}}
 .girl .chop{animation:chop .32s ease-in-out infinite alternate;transform-origin:150px 120px}
 .girl .cheek{animation:mog .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
@@ -579,7 +581,7 @@ function okDlg(head,mid,text){openDlg('<h3>'+esc(head)+'</h3>'+mid+'<p>'+esc(tex
 
 // ===== 演出 =====
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function cutin(text,sub,kind,fx){return new Promise(res=>{const el=$('cut');el.className=kind||'';el.querySelector('b').textContent=text;el.querySelector('small').textContent=sub||'';el.hidden=false;void el.offsetWidth;el.classList.add('on');const big=['gold','rain','premium'].includes(kind)||!!fx;snd(big?'zen':'call');if(big){flash();shake()}if(kind==='premium')moyashiRain(80);
+function cutin(text,sub,kind,fx){return new Promise(res=>{const el=$('cut');el.className=(kind||'')+(text.length>11?' long':'');el.querySelector('b').textContent=text;el.querySelector('small').textContent=sub||'';el.hidden=false;void el.offsetWidth;el.classList.add('on');const big=['gold','rain','premium'].includes(kind)||!!fx;snd(big?'zen':'call');if(big){flash();shake()}if(kind==='premium')moyashiRain(80);
   if(fx&&!skip&&FX[fx])FX[fx]();
   let done=false;const fin=()=>{if(done)return;done=true;el.hidden=true;el.classList.remove('on');clearFx();res()};el.addEventListener('click',fin,{once:true});setTimeout(fin,skip?300:fx==='girl'?2300:fx?1900:kind==='premium'?2000:1250)})}
 // ===== 派手な演出（チャーシューが飛ぶ・卓上調味料が倒れる・麺をすする・背脂の雨・女の子） =====
