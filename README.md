@@ -1,7 +1,7 @@
-# ラーメン屋スロット / Ramen Shop Slot
+# マシマシ・スロット / Mashimashi Slot
 
-1回まわせば1年すすむ。見習いから12年、きみのラーメン屋はどうなる？ ブラウザで無料で遊べます。
-One spin, one year. Twelve years from apprentice — what will your ramen shop become? Free to play in your browser.
+二郎系ラーメン屋の育成スロット。1回まわせば1年すすむ。ワシワシの麺、そびえるヤサイ、分厚いブタ。12年後、きみの店はどうなる？ ブラウザで無料で遊べます。
+A slot-machine life sim about running a Jiro-style ramen shop. One spin, one year. Free to play in your browser.
 
 ▶ https://blue-earth-games.github.io/ramen/
 

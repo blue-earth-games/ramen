@@ -1,7 +1,7 @@
 {
-  "name": "ラーメン屋スロット / Ramen Shop Slot",
-  "short_name": "ラーメン屋スロット",
-  "description": "1回まわせば1年すすむ。見習いから12年、きみのラーメン屋はどうなる？ One spin, one year: what will your ramen shop become?",
+  "name": "マシマシ・スロット / Mashimashi Slot",
+  "short_name": "マシマシ・スロット",
+  "description": "二郎系ラーメン屋の育成スロット。1回まわせば1年すすむ。 Grow a Jiro-style ramen shop, one spin per year.",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",

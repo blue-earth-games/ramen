@@ -1,6 +1,6 @@
 // オフラインでも遊べるようにするためのサービスワーカー
 // ゲームを更新したら VERSION の数字を上げると、みんなのスマホに新しい版が届きます
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'ramen-' + VERSION;
 const APP = ['./', 'index.html', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png'];

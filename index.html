@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ラーメン屋スロット</title>
-<meta name="description" content="1回まわせば1年すすむ。見習いから12年、きみのラーメン屋はどうなる？ / One spin, one year. Twelve years from apprentice to... what will your ramen shop become?">
+<title>マシマシ・スロット</title>
+<meta name="description" content="二郎系ラーメン屋の育成スロット。1回まわせば1年すすむ。ワシワシの麺、そびえるヤサイ、12年後きみの店は？ / Grow a Jiro-style ramen shop, one spin per year.">
 <meta name="theme-color" content="#160f1c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta property="og:title" content="ラーメン屋スロット / Ramen Shop Slot">
-<meta property="og:description" content="1回まわせば1年すすむ。見習いから12年、きみのラーメン屋はどうなる？">
+<meta property="og:title" content="マシマシ・スロット / Mashimashi Slot">
+<meta property="og:description" content="二郎系ラーメン屋の育成スロット。1回まわせば1年すすむ。">
 <meta property="og:image" content="https://blue-earth-games.github.io/ramen/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 夜の屋台。湯気と提灯、カウンター越しの一杯
+/* VOICE: 二郎系の熱気。そびえるヤサイ、ワシワシの麺、コールの緊張感
    IDEA: 6つの丼（リール）を一斉にまわして、1年分の腕前が決まる
    COLOUR and TYPE: 夜の藍紫、提灯の赤、スープの金、湯気のクリーム / M PLUS Rounded 1c
    LAYOUT: 上に店の状況、中央に6つのリール、下に大きな「1年まわす」ボタン */
@@ -150,12 +150,53 @@ dialog::backdrop{background:#07040acc}
 @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes steam{0%{opacity:0;translate:-50% 20px}40%{opacity:1}100%{opacity:0;translate:-50% -40px}}
 @media (prefers-reduced-motion:reduce){.spin .num,.reel.rain .win{animation:none}}
-</style>
+/* 二郎系の演出 */
+.reel{cursor:default}.reel:active{transform:none}
+.reel .tag{background:var(--gold);color:#2a1a00;font-size:11px;padding:0 8px}
+.reel.rain .tag{background:linear-gradient(90deg,#ff5f6d,#ffc371,#7fd18b,#5ac8fa,#b38cff);color:#fff;text-shadow:0 0 3px #000}
+.reel.gold .tag,.reel.rain .tag{display:block}
+.reel .rv{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.reel .tier{font-style:normal;font-size:10px;font-weight:800;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel.up{animation:up .9s}
+@keyframes up{0%{box-shadow:inset 0 0 0 1px var(--line)}30%{box-shadow:inset 0 0 0 3px var(--gold),0 0 24px #f5b942aa;transform:scale(1.04)}100%{box-shadow:inset 0 0 0 1px var(--line)}}
+.box{position:relative}
+.delta{position:absolute;right:10px;bottom:9px;font-style:normal;font-size:12px;font-weight:800}
+.delta.up{color:var(--green)}.delta.dn{color:#ff7b6b}
+.event span:first-child{animation:slidein .35s}
+@keyframes slidein{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+#cut{position:fixed;inset:0;z-index:18;display:grid;place-items:center;background:#07040a99;cursor:pointer;overflow:hidden}
+#cut[hidden]{display:none}
+#cut .band{width:140%;padding:22px 0;text-align:center;background:linear-gradient(90deg,#8f1f1a,var(--red) 30%,var(--red) 70%,#8f1f1a);transform:rotate(-6deg) translateX(-120%);box-shadow:0 0 0 4px #fff3d6,0 20px 50px #000a}
+#cut.rain .band{background:linear-gradient(90deg,#ff5f6d,#ffc371,#7fd18b,#5ac8fa,#b38cff,#ff5f6d);background-size:200% 100%}
+#cut b{display:block;font-size:clamp(34px,10vw,64px);font-weight:800;color:#fff;-webkit-text-stroke:2px #3a0d09;text-shadow:0 4px 0 #3a0d09;line-height:1.15}
+#cut small{display:block;font-size:15px;font-weight:800;color:#fff3d6;margin-top:2px}
+#cut.on .band{animation:cutin 1.25s cubic-bezier(.2,.9,.3,1) forwards}
+#cut.rain.on .band{animation:cutin 1.25s cubic-bezier(.2,.9,.3,1) forwards,rain 1s linear infinite}
+@keyframes cutin{0%{transform:rotate(-6deg) translateX(-120%)}22%{transform:rotate(-6deg) translateX(0)}78%{transform:rotate(-6deg) translateX(0)}100%{transform:rotate(-6deg) translateX(120%)}}
+#flash{position:fixed;inset:0;z-index:17;background:#fff;opacity:0;pointer-events:none}
+#flash.on{animation:flash .45s}
+@keyframes flash{0%{opacity:.75}100%{opacity:0}}
+body.shake .wrap{animation:shk .45s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+.moya{position:fixed;z-index:19;width:4px;height:16px;margin:-8px 0 0 -2px;border-radius:3px;background:linear-gradient(#fbfff0,#e1edc0);box-shadow:0 0 3px #0006;pointer-events:none;animation:fly .9s cubic-bezier(.2,.8,.4,1) forwards}
+@keyframes fly{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.moya.fall{animation:fall 1.8s linear forwards}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(var(--r))}}
+.dlg .stars i{font-style:normal;display:inline-block;opacity:.2;transform:scale(.4)}
+.dlg .stars i.on{animation:pop .35s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+.dlg .em.stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1);color:var(--red);font-weight:800;text-shadow:0 0 20px #e6493b88}
+@keyframes stamp{from{transform:scale(3) rotate(-15deg);opacity:0}to{transform:none;opacity:1}}
+.dlg .line{text-align:center;font-size:24px;white-space:nowrap;overflow:hidden}
+.dlg .line i{font-style:normal;display:inline-block;animation:walk .6s infinite alternate}
+.dlg .line i:nth-child(2n){animation-delay:.3s}
+@keyframes walk{to{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){#cut.on .band{animation:none;transform:rotate(-6deg)}.dlg .stars i.on{animation:none;opacity:1;transform:none}}</style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <button class="logo" id="home" type="button"><i></i><span data-i18n="name">ラーメン屋スロット</span></button>
+  <button class="logo" id="home" type="button"><i></i><span data-i18n="name">マシマシ・スロット</span></button>
   <div class="tools">
     <button class="chip" id="helpBtn" type="button" data-i18n="help">遊び方</button>
     <button class="chip" id="soundBtn" type="button">音：ON</button>
@@ -164,21 +205,28 @@ dialog::backdrop{background:#07040acc}
 </header>
 
 <section id="title">
-  <p class="kicker" data-i18n="kicker">見習いから、伝説の一杯まで</p>
-  <h1 id="ttl"><small>ラーメン屋</small><span>スロット</span></h1>
-  <svg class="bowl" viewBox="0 0 220 150" aria-hidden="true">
-    <g fill="none" stroke="#fff3d6" stroke-width="3" stroke-linecap="round" opacity=".55">
-      <path d="M80 50 q-10 -14 0 -26 q10 -12 0 -24"><animate attributeName="opacity" values=".2;1;.2" dur="3s" repeatCount="indefinite"/></path>
-      <path d="M110 46 q-10 -14 0 -26 q10 -12 0 -24"><animate attributeName="opacity" values="1;.2;1" dur="3s" repeatCount="indefinite"/></path>
-      <path d="M140 50 q-10 -14 0 -26 q10 -12 0 -24"><animate attributeName="opacity" values=".4;1;.4" dur="2.4s" repeatCount="indefinite"/></path>
+  <p class="kicker" data-i18n="kicker">ニンニク入れますか？</p>
+  <h1 id="ttl"><small>ラーメン屋</small><span>マシマシ</span>スロット</h1>
+  <svg class="bowl" viewBox="0 0 220 170" aria-hidden="true">
+    <g fill="none" stroke="#fff3d6" stroke-width="3" stroke-linecap="round" opacity=".5">
+      <path d="M60 40 q-10 -14 0 -24 q10 -10 0 -20"><animate attributeName="opacity" values=".2;1;.2" dur="3s" repeatCount="indefinite"/></path>
+      <path d="M165 44 q-10 -14 0 -24 q10 -10 0 -20"><animate attributeName="opacity" values="1;.2;1" dur="2.6s" repeatCount="indefinite"/></path>
     </g>
-    <ellipse cx="110" cy="72" rx="92" ry="16" fill="#f5b942"/>
-    <path d="M40 72 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="150" cy="68" r="11" fill="#fff3d6"/><circle cx="150" cy="68" r="6" fill="#f5b942"/>
-    <ellipse cx="82" cy="68" rx="15" ry="7" fill="#b5654a"/>
-    <path d="M18 72 h184 q-8 62 -92 66 q-84 -4 -92 -66z" fill="#e6493b"/>
-    <path d="M30 92 h160" stroke="#fff3d6" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/>
-    <path d="M160 10 l40 70 M172 6 l36 72" stroke="#c7a27a" stroke-width="5" stroke-linecap="round"/>
+    <!-- ヤサイの山 -->
+    <path d="M44 96 Q70 60 98 34 Q110 22 122 34 Q150 60 176 96z" fill="#e9f2d0"/>
+    <g stroke="#b9d77a" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M76 82 q8 -18 20 -30"/><path d="M96 88 q6 -24 14 -44"/><path d="M118 86 q2 -22 -2 -40"/><path d="M140 84 q-4 -18 -14 -30"/><path d="M60 92 q10 -10 22 -14"/><path d="M158 90 q-8 -10 -20 -14"/>
+    </g>
+    <path d="M96 40 q14 -8 28 0" stroke="#7fb24a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- ブタ -->
+    <path d="M24 100 q10 -26 40 -22 q14 4 10 24z" fill="#8a4a32"/><path d="M30 98 q10 -18 34 -16" stroke="#c98a62" stroke-width="3" fill="none"/>
+    <path d="M196 100 q-10 -26 -40 -22 q-14 4 -10 24z" fill="#8a4a32"/><path d="M190 98 q-10 -18 -34 -16" stroke="#c98a62" stroke-width="3" fill="none"/>
+    <!-- ニンニクとアブラ -->
+    <ellipse cx="146" cy="96" rx="13" ry="7" fill="#f3e6b0"/><circle cx="141" cy="94" r="2" fill="#e2cf86"/><circle cx="150" cy="97" r="2" fill="#e2cf86"/>
+    <ellipse cx="80" cy="97" rx="12" ry="6" fill="#fffaf0" opacity=".9"/>
+    <!-- 丼 -->
+    <path d="M10 100 h200 q-8 66 -100 66 q-92 0 -100 -66z" fill="#e6493b"/>
+    <path d="M24 122 h172" stroke="#fff3d6" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/>
   </svg>
   <p class="lead" data-i18n="lead"></p>
   <button class="big" id="startBtn" type="button" data-i18n="start">店をはじめる</button>
@@ -192,11 +240,10 @@ dialog::backdrop{background:#07040acc}
 <section id="game" hidden>
   <div class="shopline"><h2 id="yearL"></h2><span id="shopL"></span></div>
   <div class="stat">
-    <div class="box"><small data-i18n="rankL">全国2万軒中</small><b class="gold" id="rankV">—</b></div>
+    <div class="box"><small data-i18n="rankL">全国2万軒中</small><b class="gold" id="rankV">—</b><i class="delta" id="rankD"></i></div>
     <div class="box"><small id="scoreL">評判</small><b id="scoreV">—</b></div>
   </div>
   <div class="reels" id="reels"></div>
-  <p class="hint" id="hint"></p>
   <div class="event" id="event"></div>
   <button class="big" id="spinBtn" type="button">1年まわす</button>
   <div class="timeline" id="tl"></div><div class="tlpad"></div>
@@ -209,6 +256,8 @@ dialog::backdrop{background:#07040acc}
 
 <dialog id="dlg"><div class="dlg" id="dlgIn"></div></dialog>
 <div class="toast" id="toast"></div>
+<div id="cut" hidden><div class="band"><b></b><small></small></div></div>
+<div id="flash"></div>
 <div id="slurp" hidden><div><span class="steam"></span><b>ススれ！</b><span class="bowl2">🍜</span></div></div>
 
 <script>
@@ -218,104 +267,95 @@ const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const URL_GAME='https://blue-earth-games.github.io/ramen/';
 const YEARS=12,SHOPS=20000;
-const STATS=['soup','noodle','topping','service','biz','grit'];
-const ICON={soup:'🍲',noodle:'🍜',topping:'🥚',service:'🙇',biz:'💴',grit:'🔥'};
-const STYLES={shoyu:['soup','service'],miso:['topping','grit'],tonkotsu:['soup','noodle'],shio:['topping','service'],tsukemen:['noodle','biz']};
-const STYLE_IDS=Object.keys(STYLES);
+// 6つのリール：ボリューム（ワシワシ度・ブタの厚み・ヤサイの標高）と魂（乳化度・コールさばき・中毒性）
+const STATS=['wasi','buta','yasai','nyuka','call','chudoku'];
+const ICON={wasi:'🍜',buta:'🐷',yasai:'🥬',nyuka:'🍲',call:'📣',chudoku:'🌀'};
 // 年ごとの評判の平均と散らばり（シミュレーションで出した値）。全国順位の計算に使う
-const NORM=[[14.8,2.34],[21.5,3.14],[28.3,4.04],[34.1,4.63],[39.8,5.14],[45.6,5.6],[51.3,6],[57,6.32],[62.6,6.54],[68.1,6.64],[73.4,6.62],[78.3,6.42]];
-// 12年目の評判で結末が決まる
-const ENDS=['closed','town','local','queue','famous','chain','star','world','legend'];
-const EMO={closed:'🏮',town:'🍥',local:'🍜',queue:'🚶',famous:'📺',chain:'🗾',star:'⭐',world:'🌏',legend:'👑'};
+const NORM=[[14.2,2.11],[20.3,2.79],[26.5,3.32],[31.7,3.79],[36.8,4.21],[42,4.58],[47.2,4.94],[52.4,5.25],[57.5,5.52],[62.6,5.75],[67.7,5.9],[72.6,5.96]];
+const ENDS=['closed','town','local','queue','famous','mega','founder','world','legend'];
+const EMO={closed:'🏮',town:'🍥',local:'🎓',queue:'🚶',famous:'📱',mega:'⛰️',founder:'🏯',world:'🌏',legend:'👑'};
 
 // ===== 言語：サイトと共通の設定（beg-lang）。#en / #ja でも切り替え可 =====
 let lang='ja';try{lang=localStorage.getItem('beg-lang')||(/^ja/i.test(navigator.language||'ja')?'ja':'en')}catch(e){}
 if(location.hash==='#en'||location.hash==='#ja')lang=location.hash.slice(1);
 const TX={
- ja:{doc:'ラーメン屋スロット',name:'ラーメン屋スロット',ttl:'<small>ラーメン屋</small><span>スロット</span>',
-  kicker:'見習いから、伝説の一杯まで',lead:'1回まわせば、1年すすむ。\n12年後、きみの店はどうなっている？',
+ ja:{doc:'マシマシ・スロット',name:'マシマシ・スロット',ttl:'<small>ラーメン屋</small><span>マシマシ</span>スロット',
+  kicker:'二郎系ラーメン屋 育成スロット',lead:'1回まわせば、1年すすむ。\nワシワシの麺、そびえるヤサイ、分厚いブタ。\n12年後、きみの店はどうなっている？',
   start:'店をはじめる',records:'店の記録',badges:'実績',help:'遊び方',quit:'タイトルへ',
   sound:on=>on?'音：ON':'音：OFF',langBtn:'EN',langLabel:'Switch to English',
   support:'☕ 開発者を応援する（$1〜）',note:'店名・出来事はすべて架空です',
-  flow:['修業','独立','開業','雑誌の取材','ラーメンフェス','12年目'],
-  stat:{soup:'スープ',noodle:'麺',topping:'具',service:'接客',biz:'経営',grit:'根性'},
+  flow:['修業','独立','雑誌の取材','開店前の行列','12年目'],
+  stat:{wasi:'ワシワシ度',buta:'ブタの厚み',yasai:'ヤサイの標高',nyuka:'乳化度',call:'コールさばき',chudoku:'中毒性'},
+  tier:{wasi:['やわめ','ワシワシ','ワシワシワシ','アゴが鍛えられる麺'],buta:['うす切り','厚切り','ブタ山','もはやステーキ'],yasai:['平地','高尾山級','富士山級','エベレスト級'],nyuka:['非乳化','微乳化','ド乳化','完全乳化'],call:['聞きとれない','コール慣れ','無言の間合い','コールの達人'],chudoku:['ふつう','クセになる','週3で通う客','禁断症状']},
+  tierUp:(s,n)=>s+'が「'+n+'」に！',call1:'ニンニク入れますか？',call1s:'……アツいのが来るぞ',zenmashi:'全マシ！！',zenmashiS:'ヤサイ ニンニク アブラ カラメ',tenchi:'天地返し！',up:'↑',down:'↓',
   year:y=>y+'年目',of:'/ 12',rankL:'全国2万軒中',rank:n=>n.toLocaleString()+'位',score:'評判',
   cust:n=>'1日 '+n+'人',custL:'1日のお客さん',slurp:'ススれ！',training:'修業中',
-  spin:'1年まわす',spinning:'とめる',finish:'結果を見る',
-  hintPick:'丼をタップすると、今年の「注力」を選べます',hintFocus:s=>'今年は「'+s+'」に注力。当たりが出やすくなる',
-  focusTag:'注力',w2:'味の要 ×2',
-  cp:{3:'独立',6:'雑誌',9:'フェス',12:'結末'},
+  spin:'1年まわす',spinning:'とめる',finish:'結果を見る',mashi:'マシ',mashimashi:'マシマシ',
+  cp:{3:'独立',6:'雑誌',9:'行列',12:'結末'},
   ok:'つぎへ',again:'もう一度',close:'閉じる',toTitle:'タイトルへ',
-  // 独立試験
-  cp3h:'3年目　独立試験',cp3:g=>'師匠「'+({S:'言うことなし。おまえの店を出せ。',A:'よくやった。胸を張って行ってこい。',B:'まあ、いいだろう。あとは客が教えてくれる。',C:'……まだまだだが、行ってこい。'})[g]+'」',
+  cp3h:'3年目　独立',cp3:g=>'師匠「'+({S:'言うことなし。のれん分けだ。',A:'よくやった。腹ぺこたちが待ってるぞ。',B:'まあ、いいだろう。あとは客が教えてくれる。',C:'……麺はまだまだだが、行ってこい。'})[g]+'」',
   grade:'師匠の評価',shopType:'開く店',
-  shops:{stall:'屋台',small:'小さな店',station:'駅前の店'},
-  styleH:'どんなラーメンで勝負する？',styleP:'選んだ味の「要」になる2つの能力は、評判に2倍効きます。',
-  sty:{shoyu:['醤油','王道の一杯。スープと接客が評判を決める'],miso:['味噌','具だくさんで体があたたまる。具と根性が決め手'],tonkotsu:['豚骨','濃厚スープに細麺。スープと麺がものを言う'],shio:['塩','すっきり上品。具と接客で差がつく'],tsukemen:['つけ麺','太麺が主役。麺と経営がカギ']},
-  styleShort:s=>TX.ja.sty[s][0],
-  cp6h:'6年目　グルメ雑誌の取材',cp6:n=>['「可もなく不可もなく」と書かれた。','「通う理由がある店」と書かれた。','「わざわざ行く価値あり」と書かれた。','「この街に来たら必ず」と書かれた。','「今年いちばんの一杯」と表紙を飾った！'][n-1],
-  cp9h:'9年目　ラーメンフェス出店',cp9:n=>'出店50軒のうち '+n+'位！'+(n===1?' 優勝だ！':n<=3?' 表彰台に立った！':n<=10?' 上位に食いこんだ。':' 来年こそは。'),
+  shops:{alley:'路地裏の店',station:'駅前の店',campus:'大学前の店'},
+  cp6h:'6年目　ラーメン雑誌の取材',cp6:n=>['「量が多いだけ」と書かれた。','「腹ぺこの味方」と書かれた。','「並ぶ価値あり」と書かれた。','「この街に来たら必ず」と書かれた。','「今年いちばんの一杯」と表紙を飾った！'][n-1],
+  cp9h:'9年目　開店前の行列',cp9:n=>'開店前に '+n+'人 が並んだ！'+(n>=200?' 街の名物だ！':n>=100?' 角を曲がるほどの列。':n>=40?' 立派な行列だ。':' まだまだこれから。'),
   endH:'12年目　きみの店は……',
   end:{closed:['のれんを下ろす','12年目の冬、店をたたんだ。それでも、あの一杯を覚えている客がいる。'],
-   town:['町のラーメン屋','毎日同じ顔ぶれが、同じ一杯を頼む。それで十分だった。'],
-   local:['地元の人気店','昼どきは満席。「あそこのラーメン」で話が通じる店になった。'],
-   queue:['行列のできる店','開店前から行列。スープがなくなりしだい閉店です。'],
-   famous:['テレビが来る名店','取材の電話が鳴りやまない。全国から客がやってくる。'],
-   chain:['全国チェーン','のれん分けを重ね、北から南まで同じ味が届くようになった。'],
-   star:['星付きの一杯','カウンター8席の小さな店が、ガイドブックで星をとった。'],
-   world:['世界へ','ニューヨークに支店を出した。ラーメンは国境をこえる。'],
-   legend:['伝説の一杯','スープ・麺・具、すべてが極まった。この味は語り継がれる。']},
-  final:'最終の評判',best:'過去最高',
+   town:['町の大盛り屋','近所の腹ぺこたちを、毎日たらふく満たしてきた。'],
+   local:['学生の聖地','昼も夜も学生でいっぱい。卒業しても食べに帰ってくる。'],
+   queue:['大行列の店','開店前から長い列。スープがなくなりしだい閉店です。'],
+   famous:['動画でバズる名店','大食い動画で全国区に。遠くから巡礼に来る客まで。'],
+   mega:['メガ盛りの殿堂','麺もブタもヤサイも山盛り。完食した客の写真が壁を埋めつくす。'],
+   founder:['新しい「系」の元祖','完全乳化のスープとコールの間合いをまねる店が増え、店の名前が「系」になった。'],
+   world:['世界へマシマシ','ニューヨークに支店を出した。「YASAI MASHIMASHI」が通じる街ができた。'],
+   legend:['伝説の一杯','アゴが鍛えられる麺、もはやステーキのブタ、エベレスト級のヤサイ。この一杯は語り継がれる。']},
+  final:'最終の評判',
   shareHead:'結果をシェア',copy:'コピー',copied:'コピー済み',hold:'上の文を長押し',
-  share:(e,s,r)=>'ラーメン屋スロットで「'+e+'」になった！\n'+s+'ラーメン／全国2万軒中 '+r+'\nあなたの店はどうなる？\n#ラーメン屋スロット',
+  share:(e,r)=>'マシマシ・スロットで「'+e+'」になった！\n全国2万軒中 '+r+'\nニンニク入れますか？\n#マシマシスロット',
   recH:'店の記録',recNone:'まだ記録がありません。',recBest:'最高の結末',
   badgeH:'実績',newBadge:n=>'実績「'+n+'」を達成！',
-  bx:[['虹の一振り','虹色のリールを出す'],['極めし者','能力を100にする'],['五つの味','5つの味すべてで店を出す'],['五つ星','雑誌で★5をとる'],['日本一','12年目に全国1位になる']],
+  bx:[['全マシ','虹色の「マシマシ」を出す'],['極めし者','どれかを100にする'],['五つ星','雑誌で★5をとる'],['街の名物','開店前の行列が200人をこえる'],['日本一','12年目に全国1位になる']],
   endCond:e=>'結末「'+e+'」を見る',
   helpH:'遊び方',
-  helpL:['「1年まわす」を押すと、6つのリールが回って能力が上がります。12回で12年です。','丼をタップすると、その年の「注力」を選べます。注力したリールは伸びが1.5倍で、金・虹の当たりも出やすくなります。','3年目に独立。どんなラーメンで勝負するかを選びます。味ごとに、評判に2倍効く能力が2つあります。','6年目に雑誌の取材、9年目にラーメンフェス。12年目の評判で、店の行く末が決まります。','結末は9種類。根性が足りないと、店が続かないことも……'],
+  helpL:['「1年まわす」を押すと、6つのリールが回ります。ワシワシ度・ブタの厚み・ヤサイの標高・乳化度・コールさばき・中毒性が上がります。12回で12年です。','金色が出たら「マシ」、虹色が出たら「マシマシ」。大きく伸びます。3つ以上そろえば「全マシ」！','能力は上がるほど段階が変わります（ヤサイの標高：高尾山級 → 富士山級 → エベレスト級）。','3年目に独立、6年目にラーメン雑誌の取材、9年目には開店前の行列ができます。','12年目の評判で、店の行く末が決まります。結末は9種類。','回している途中でもう一度押すと、すぐに止まります。'],
   ev:'今年の出来事'},
- en:{doc:'Ramen Shop Slot',name:'Ramen Shop Slot',ttl:'<small>Ramen Shop</small><span>Slot</span>',
-  kicker:'From apprentice to a legendary bowl',lead:'One spin, one year.\nTwelve years from now, what will your shop be?',
+ en:{doc:'Mashimashi Slot',name:'Mashimashi Slot',ttl:'<small>Ramen Shop</small><span>Mashimashi</span>Slot',
+  kicker:'Grow a Jiro-style ramen shop',lead:'One spin, one year.\nChewy noodles, towering veggies, thick pork.\nTwelve years from now, what will your shop be?',
   start:'Open your shop',records:'Records',badges:'Achievements',help:'How to play',quit:'Title',
   sound:on=>on?'Sound: ON':'Sound: OFF',langBtn:'日本語',langLabel:'日本語に切り替える',
   support:'☕ Support the developer ($1+)',note:'All shops and events are fictional',
-  flow:['Training','Going solo','Opening','Magazine','Ramen Fest','Year 12'],
-  stat:{soup:'Soup',noodle:'Noodles',topping:'Toppings',service:'Service',biz:'Business',grit:'Grit'},
+  flow:['Training','Going solo','Magazine','The line','Year 12'],
+  stat:{wasi:'Noodle chew',buta:'Pork thickness',yasai:'Veggie height',nyuka:'Soup richness',call:'Call handling',chudoku:'Addictiveness'},
+  tier:{wasi:['Soft','Chewy','Extra chewy','Jaw workout'],buta:['Thin','Thick','Pork mountain','Basically steak'],yasai:['Flat','Hill','Mt. Fuji','Everest'],nyuka:['Clear','Cloudy','Creamy','Fully emulsified'],call:['Inaudible','Getting it','Silent timing','Call master'],chudoku:['Normal','Habit-forming','3 times a week','Withdrawal']},
+  tierUp:(s,n)=>s+': '+n+'!',call1:'Garlic with that?',call1s:'...something big is coming',zenmashi:'EVERYTHING EXTRA!!',zenmashiS:'Veggies, garlic, fat, karame',tenchi:'FLIP THE BOWL!',up:'↑',down:'↓',
   year:y=>'Year '+y,of:'/ 12',rankL:'Rank of 20,000 shops',rank:n=>'#'+n.toLocaleString('en-US'),score:'Reputation',
   cust:n=>n+' guests/day',custL:'Guests a day',slurp:'SLURP!',training:'In training',
-  spin:'Spin a year',spinning:'Stop',finish:'See the result',
-  hintPick:'Tap a bowl to choose this year\'s focus',hintFocus:s=>'Focusing on '+s+' this year — better odds of a hit',
-  focusTag:'FOCUS',w2:'Key ×2',
-  cp:{3:'Solo',6:'Mag',9:'Fest',12:'End'},
+  spin:'Spin a year',spinning:'Stop',finish:'See the result',mashi:'MASHI',mashimashi:'MASHIMASHI',
+  cp:{3:'Solo',6:'Mag',9:'Line',12:'End'},
   ok:'Next',again:'Play again',close:'Close',toTitle:'Title',
-  cp3h:'Year 3 — Going solo',cp3:g=>'Your master: "'+({S:'Nothing more to teach you. Open your own shop.',A:'Well done. Go with your head held high.',B:'Good enough. Your customers will teach you the rest.',C:'...You\'re not ready, but go anyway.'})[g]+'"',
+  cp3h:'Year 3 — Going solo',cp3:g=>'Your master: "'+({S:'Nothing more to teach you. Take the name with you.',A:'Well done. The hungry crowds are waiting.',B:'Good enough. Your customers will teach you the rest.',C:'...Your noodles aren\'t there yet, but go anyway.'})[g]+'"',
   grade:'Master\'s grade',shopType:'Your shop',
-  shops:{stall:'Food stall',small:'Small shop',station:'Shop by the station'},
-  styleH:'What kind of ramen will you serve?',styleP:'The two key skills of your style count double toward your reputation.',
-  sty:{shoyu:['Shoyu','The classic bowl. Soup and service decide your name.'],miso:['Miso','Hearty and warming. Toppings and grit are key.'],tonkotsu:['Tonkotsu','Rich broth, thin noodles. Soup and noodles do the talking.'],shio:['Shio','Clean and refined. Toppings and service set you apart.'],tsukemen:['Tsukemen','Thick dipping noodles. Noodles and business are key.']},
-  styleShort:s=>TX.en.sty[s][0],
-  cp6h:'Year 6 — A food magazine visits',cp6:n=>['They called it "neither good nor bad."','They called it "a shop worth coming back to."','They called it "worth the trip."','They called it "a must if you\'re in town."','You made the cover: "Bowl of the Year"!'][n-1],
-  cp9h:'Year 9 — Ramen Fest',cp9:n=>'You placed #'+n+' of 50 shops!'+(n===1?' You won!':n<=3?' On the podium!':n<=10?' A top-ten finish.':' Next year for sure.'),
+  shops:{alley:'Back-alley shop',station:'Shop by the station',campus:'Shop by the campus'},
+  cp6h:'Year 6 — A ramen magazine visits',cp6:n=>['They wrote "big portions, that\'s all."','They wrote "a friend to the hungry."','They wrote "worth the wait in line."','They wrote "a must if you\'re in town."','You made the cover: "Bowl of the Year"!'][n-1],
+  cp9h:'Year 9 — The line before opening',cp9:n=>n+' people lined up before opening!'+(n>=200?' A local landmark!':n>=100?' The line wraps around the corner.':n>=40?' A proper line.':' Still early days.'),
   endH:'Year 12 — Your shop became...',
   end:{closed:['Closing the Curtain','You closed the shop in the winter of year 12. Still, some people remember that bowl.'],
-   town:['The Neighborhood Shop','The same faces order the same bowl every day. That was enough.'],
-   local:['Local Favorite','Full at lunchtime. Everyone in town knows "that ramen place."'],
-   queue:['The Shop With a Line','A line forms before opening. Closed when the soup runs out.'],
-   famous:['Famous on TV','The phone never stops ringing. Guests come from all over Japan.'],
-   chain:['Nationwide Chain','Branch after branch, the same taste now reaches every corner of Japan.'],
-   star:['A Starred Bowl','A tiny eight-seat counter earned a star in the guidebook.'],
-   world:['Going Global','You opened a branch in New York. Ramen knows no borders.'],
-   legend:['The Legendary Bowl','Soup, noodles, toppings — all perfected. This taste will be talked about for years.']},
-  final:'Final reputation',best:'Best ever',
+   town:['The Neighborhood Big-Bowl Shop','Every day, you filled up the hungry people of the neighborhood.'],
+   local:['A Student Mecca','Full of students day and night. They come back even after they graduate.'],
+   queue:['The Shop With a Huge Line','A long line before opening. Closed when the soup runs out.'],
+   famous:['Viral Sensation','Eating-challenge videos made you famous nationwide. People travel just to eat here.'],
+   mega:['Hall of Mega Bowls','Mountains of noodles, pork and veggies. The walls are covered in photos of people who finished.'],
+   founder:['Founder of a New Style','So many shops copied your rich soup and your call timing that your name became a whole style.'],
+   world:['Mashimashi Goes Global','You opened a branch in New York. Now there\'s a city where "YASAI MASHIMASHI" just works.'],
+   legend:['The Legendary Bowl','Jaw-workout noodles, steak-thick pork, Everest-high veggies. This bowl will be talked about for years.']},
+  final:'Final reputation',
   shareHead:'Share your result',copy:'Copy',copied:'Copied',hold:'Long-press the text above',
-  share:(e,s,r)=>'My shop in Ramen Shop Slot became "'+e+'"!\n'+s+' ramen / '+r+' of 20,000 shops\nWhat will your shop become?\n#RamenShopSlot',
+  share:(e,r)=>'My shop in Mashimashi Slot became "'+e+'"!\n'+r+' of 20,000 shops\nGarlic with that?\n#MashimashiSlot',
   recH:'Records',recNone:'No records yet.',recBest:'Best ending',
   badgeH:'Achievements',newBadge:n=>'Achievement: '+n+'!',
-  bx:[['Rainbow Spin','Hit a rainbow reel'],['Mastery','Raise a skill to 100'],['Five Flavors','Open a shop with all 5 styles'],['Five Stars','Get 5 stars from the magazine'],['Number One','Be #1 in Japan in year 12']],
+  bx:[['All Mashi','Hit a rainbow MASHIMASHI'],['Mastery','Raise anything to 100'],['Five Stars','Get 5 stars from the magazine'],['Local Landmark','Draw a line of 200+ before opening'],['Number One','Be #1 in Japan in year 12']],
   endCond:e=>'Reach the "'+e+'" ending',
   helpH:'How to play',
-  helpL:['Press "Spin a year" and six reels spin to raise your skills. Twelve spins, twelve years.','Tap a bowl to set that year\'s focus. A focused reel grows 1.5× and hits gold or rainbow more often.','In year 3 you go solo and choose your ramen style. Each style has two key skills that count double.','A magazine visits in year 6, Ramen Fest is in year 9, and your reputation in year 12 decides your shop\'s fate.','There are nine endings. Without enough grit, your shop may not last...'],
+  helpL:['Press "Spin a year" and six reels spin: noodle chew, pork thickness, veggie height, soup richness, call handling and addictiveness. Twelve spins, twelve years.','Gold means MASHI (extra), rainbow means MASHIMASHI (extra extra). Hit three or more and it\'s EVERYTHING EXTRA!','Skills change rank as they grow (veggie height: Hill → Mt. Fuji → Everest).','You go solo in year 3, a ramen magazine visits in year 6, and in year 9 a line forms before opening.','Your reputation in year 12 decides your shop\'s fate. There are nine endings.','Press the button again while spinning to stop right away.'],
   ev:'This year'}
 };
 const L=k=>{const v=TX[lang][k];return v===undefined?TX.ja[k]:v};
@@ -323,46 +363,47 @@ const sname=k=>L('stat')[k];
 
 // 1年ごとの出来事
 const EVT={
- train:[[{grit:3},'師匠にどなられた。でも負けない','Your master yelled at you. You didn\'t give up'],[{soup:3},'寸胴を一晩じゅう見張った','You watched the stockpot all night'],[{noodle:3},'製麺機の扱いをおぼえた','You learned to run the noodle machine'],[{topping:2,service:1},'つくったまかないが好評だった','Your staff meal was a hit'],[{grit:-2},'寝坊して大目玉をくらった','You overslept and got a scolding'],[{biz:2},'仕入れの帳簿をまかされた','You were put in charge of the books']],
- open:[[{service:4},'SNSでバズった！','You went viral on social media!'],[{grit:3,biz:-2},'台風で客ゼロの日が続いた','A typhoon left the shop empty for days'],[{biz:-3,grit:2},'となりに大手チェーンが出店してきた','A big chain opened right next door'],[{service:3},'毎日来てくれる常連さんができた','A regular started coming every day'],[{noodle:3,biz:2},'限定麺が大当たり','Your limited-edition noodles were a smash'],[{soup:-3},'寸胴をひっくり返した……','You knocked over the stockpot...'],[{service:2,biz:2},'有名人がお忍びで来店','A celebrity dropped by in secret'],[{biz:-3},'仕入れ値が高くなった','Ingredient prices went up'],[{soup:3,grit:1},'深夜まで仕込みを研究した','You studied your prep until late at night'],[{topping:4},'チャーシューの新しい焼き方を発見','You found a new way to sear chashu'],[{service:-2,biz:1},'行列のことで近所ともめた','The line caused trouble with the neighbors'],[{topping:2,soup:2},'農家さんと直接取引をはじめた','You started buying straight from a farm']]
+ train:[[{wasi:3},'麺上げのタイミングを体でおぼえた','You learned the noodle-lifting timing by feel'],[{buta:3},'ブタの仕込みをまかされた','You were put in charge of the pork'],[{yasai:3},'ヤサイを崩さず高く盛れるようになった','You can pile the veggies high without a landslide'],[{nyuka:3},'寸胴を一晩見張って、スープを乳化させた','You watched the pot all night until the soup turned creamy'],[{call:-2},'コールを聞きのがして師匠ににらまれた','You missed a call and your master glared at you'],[{call:3},'客のコールを噛まずに復唱できた','You repeated a customer\'s call without stumbling'],[{chudoku:2},'まかないの全マシで胃袋がきたえられた','Everything-extra staff meals toughened your stomach']],
+ open:[[{chudoku:4},'大食い動画で紹介された！','An eating-challenge video featured you!'],[{call:3},'ロットを乱す客にも動じなかった','A customer threw off the batch, but you stayed calm'],[{wasi:-2},'麺がのびて、ロットが乱れた……','The noodles got soggy and the whole batch was off...'],[{yasai:-3},'もやしの値段が高くなった','Bean sprout prices went up'],[{nyuka:4},'スープが見事に乳化した','The soup emulsified beautifully'],[{nyuka:-2,chudoku:2},'非乳化の日。それもまた味','A clear-soup day. That has its own charm'],[{chudoku:3},'常連さんが無言で全マシを完食した','A regular silently finished an everything-extra bowl'],[{call:2},'「麺少なめ」の客にもやさしくできた','You were kind to a customer who asked for fewer noodles'],[{yasai:4},'ヤサイの山がまた高くなった','The veggie mountain grew even taller'],[{buta:4},'ブタが分厚すぎて「ブタ山」と呼ばれた','Your pork got so thick people call it "Pork Mountain"'],[{wasi:3},'深夜まで極太麺を研究した','You worked on thick noodles until late at night'],[{buta:-2},'ブタが開店30分で売り切れた','The pork sold out 30 minutes after opening'],[{call:2,chudoku:1},'「ニンニク入れますか？」が板についてきた','"Garlic with that?" now rolls right off your tongue']]
 };
 
 // ===== 保存 =====
-const ls={get(k,d){try{const v=localStorage.getItem('ramen-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ramen-'+k,JSON.stringify(v))}catch(e){}}};
-let owned=ls.get('badges',[]),logs=ls.get('log',[]),usedStyles=ls.get('styles',[]);
+const ls={get(k,d){try{const v=localStorage.getItem('jiro-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('jiro-'+k,JSON.stringify(v))}catch(e){}}};
+let owned=ls.get('badges',[]),logs=ls.get('log',[]);
 const BADGE_N=ENDS.length+5;
 function badgeName(i){return i<ENDS.length?L('end')[ENDS[i]][0]:L('bx')[i-ENDS.length][0]}
 function award(i){if(owned.includes(i))return;owned.push(i);ls.set('badges',owned);toast(L('newBadge')(badgeName(i)));snd('badge')}
 
 // ===== 計算 =====
-function score(st,style){const w=style?STYLES[style]:[];let s=0,n=0;for(const k of STATS){const m=w.includes(k)?2:1;s+=st[k]*m;n+=m}return s/n}
+function score(st){return STATS.reduce((a,k)=>a+st[k],0)/STATS.length}
 function phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
 function pct(s,y){const[m,sd]=NORM[Math.max(0,y-1)];return phi((s-m)/sd)}
 function rankOf(s,y){return Math.max(1,Math.min(SHOPS,Math.round(SHOPS*(1-pct(s,y)))))}
-function customers(s){return Math.round(4*Math.exp(s/22))}
+function customers(s){return Math.round(4*Math.exp(s/20))}
 const BASE=[0,1,2,3,3,4,5,6,7,9];
-function roll(focus){const p=Math.random(),g=focus?.2:.08,rb=focus?.05:.015;let b=BASE[R(0,BASE.length-1)],kind='n',v=b;
-  if(p<rb){kind='r';v=b+16}else if(p<rb+g){kind='g';v=b*2+4}
-  if(focus)v=Math.ceil(v*1.5);return{v,kind}}
+function roll(){const p=Math.random();let b=BASE[R(0,BASE.length-1)];
+  if(p<.02)return{v:b+16,kind:'r'};if(p<.12)return{v:b*2+4,kind:'g'};return{v:b,kind:'n'}}
 function endingOf(st,s){
-  if(st.grit<20&&s<79)return'closed';
-  if(s>=90.5){if(st.soup>=95&&st.noodle>=95&&st.topping>=95)return'legend';return st.biz>=80?'world':'star'}
-  if(st.soup>=97&&st.noodle>=97&&st.topping>=97)return'legend';
-  if(s>=86.5)return st.biz>=75?'chain':'star';
-  if(s>=83)return'famous';if(s>=79)return'queue';if(s>=75)return'local';if(s>=69)return'town';return'closed'}
+  const top=st.wasi>=90&&st.buta>=90&&st.yasai>=90;
+  if(s<64.2)return'closed';
+  if(s>=84)return top?'legend':'world';
+  if(top&&s>=79.3)return'legend';
+  if(s>=79.3){const vol=st.wasi+st.buta+st.yasai,soul=st.nyuka+st.call+st.chudoku;return vol>=soul?'mega':'founder'}
+  if(s>=76.3)return'famous';if(s>=73)return'queue';if(s>=69.2)return'local';return'town'}
 
 // ===== 画面 =====
 let G=null,spinning=false,skip=false;
-function buildReels(){$('reels').innerHTML=STATS.map(k=>'<button class="reel" type="button" data-k="'+k+'"><span class="tag"></span><span class="rl"><i>'+ICON[k]+'</i><b></b><em class="w2"></em></span><span class="win"><span class="num">—</span></span><span class="bar"><span></span></span><span class="rv"><b>0</b>/100</span></button>').join('')}
+function buildReels(){$('reels').innerHTML=STATS.map(k=>'<div class="reel" data-k="'+k+'"><span class="tag"></span><span class="rl"><i>'+ICON[k]+'</i><b></b></span><span class="win"><span class="num">—</span></span><span class="bar"><span></span></span><span class="rv"><em class="tier"></em><b>0</b>/100</span></div>').join('')}
+const tierOf=v=>v>=100?3:v>=80?2:v>=50?1:0;
 function renderReels(){document.querySelectorAll('.reel').forEach(el=>{const k=el.dataset.k;el.querySelector('.rl b').textContent=sname(k);
-  el.querySelector('.tag').textContent=L('focusTag');el.querySelector('.w2').textContent=G&&G.style&&STYLES[G.style].includes(k)?'★×2':'';
-  if(G){el.querySelector('.rv b').textContent=G.st[k];el.querySelector('.bar span').style.width=G.st[k]+'%';el.classList.toggle('focus',G.focus===k)}})}
-function render(){if(!G)return;const y=G.y,s=score(G.st,G.style);
+  el.querySelector('.tag').textContent=el.classList.contains('rain')?L('mashimashi'):L('mashi');
+  if(G){el.querySelector('.rv b').textContent=G.st[k];el.querySelector('.bar span').style.width=G.st[k]+'%';el.querySelector('.tier').textContent=L('tier')[k][tierOf(G.st[k])]}})}
+function render(){if(!G)return;const y=G.y,s=score(G.st);
   $('yearL').innerHTML=esc(L('year')(Math.max(1,y)))+'<em>'+L('of')+'</em>';
-  $('shopL').textContent=G.style?L('shops')[G.shop]+' · '+L('styleShort')(G.style)+' · '+L('cust')(customers(s)):L('training');
-  $('rankV').textContent=y?L('rank')(rankOf(s,y)):'—';
+  $('shopL').textContent=G.shop?L('shops')[G.shop]+' · '+L('cust')(customers(s)):L('training');
+  const rk=y?rankOf(s,y):0;$('rankV').textContent=y?L('rank')(rk):'—';
+  const dl=$('rankD');if(G.prevRank&&rk&&G.prevRank!==rk&&!spinning){const up=rk<G.prevRank;dl.textContent=(up?L('up'):L('down'))+Math.abs(G.prevRank-rk).toLocaleString();dl.className='delta '+(up?'up':'dn')}else if(!G.prevRank||!y)dl.textContent='';
   $('scoreL').textContent=L('score');$('scoreV').textContent=y?s.toFixed(1):'—';
-  $('hint').textContent=G.focus?L('hintFocus')(sname(G.focus)):L('hintPick');
   $('spinBtn').textContent=spinning?L('spinning'):G.y>=YEARS?L('finish'):L('spin');
   $('tl').innerHTML=Array.from({length:YEARS},(_,i)=>{const n=i+1,cp=L('cp')[n];return'<span class="'+(n<=y?'done ':'')+(cp?'cp':'')+'"'+(cp?' data-l="'+esc(cp)+'"':'')+'></span>'}).join('');
   renderReels()}
@@ -375,58 +416,71 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');cl
 const dlg=$('dlg');let dlgLock=false;
 dlg.addEventListener('cancel',e=>{if(dlgLock)e.preventDefault()});
 function openDlg(html,lock){$('dlgIn').innerHTML=html;dlgLock=!!lock;if(!dlg.open)dlg.showModal();$('dlgIn').scrollTop=0}
-function closeDlg(){if(dlg.open)dlg.close()}
+function closeDlg(){dlgLock=false;if(dlg.open)dlg.close()}
 function waitBtn(sel){return new Promise(r=>{$('dlgIn').querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>r(b.dataset.v),{once:true}))})}
+function okDlg(head,mid,text){openDlg('<h3>'+esc(head)+'</h3>'+mid+'<p>'+esc(text)+'</p><div class="acts"><button class="pri" data-v="1">'+esc(L('ok'))+'</button></div>',true);return waitBtn('button').then(closeDlg)}
+
+// ===== 演出 =====
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cutin(text,sub,kind){return new Promise(res=>{const el=$('cut');el.className=kind||'';el.querySelector('b').textContent=text;el.querySelector('small').textContent=sub||'';el.hidden=false;void el.offsetWidth;el.classList.add('on');snd(kind==='rain'?'zen':'call');
+  let done=false;const fin=()=>{if(done)return;done=true;el.hidden=true;el.classList.remove('on');res()};el.addEventListener('click',fin,{once:true});setTimeout(fin,skip?300:1250)})}
+function shake(){if(reduce)return;document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake')}
+function flash(){const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+// もやしが飛び散る
+function burst(el,n){if(reduce)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<n;i++){const p=document.createElement('i');p.className='moya';const a=Math.random()*Math.PI*2,d=40+Math.random()*90;
+    p.style.left=cx+'px';p.style.top=cy+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d-30+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');
+    document.body.appendChild(p);setTimeout(()=>p.remove(),950)}}
+// 画面いっぱいにもやしが降る
+function moyashiRain(n){if(reduce)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='moya fall';p.style.left=Math.random()*100+'vw';p.style.top='-20px';
+  p.style.animationDelay=Math.random()*.6+'s';p.style.setProperty('--r',(Math.random()*720-360)+'deg');document.body.appendChild(p);setTimeout(()=>p.remove(),2400)}}
+function countUp(el,to,ms,fmt){const t0=performance.now();return new Promise(res=>{const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);el.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(st);else res()};st()})}
 
 // ===== 1年まわす =====
 function sleep(ms){return new Promise(r=>{const t0=performance.now(),id=setInterval(()=>{if(skip||performance.now()-t0>=ms){clearInterval(id);r()}},16)})}
 async function spin(){
   if(spinning){skip=true;return}
   if(G.y>=YEARS){await finale();return}
-  spinning=true;skip=false;ensureAC();bgmStart();G.y++;render();showEvent(null);
-  const res={};STATS.forEach(k=>res[k]=roll(G.focus===k));
+  G.prevRank=G.y?rankOf(score(G.st),G.y):0;spinning=true;skip=false;ensureAC();bgmStart();G.y++;render();showEvent(null);
+  const res={};STATS.forEach(k=>res[k]=roll());const rares=STATS.filter(k=>res[k].kind!=='n').length,hasRain=STATS.some(k=>res[k].kind==='r');
   const cards=[...document.querySelectorAll('.reel')];const stopped=new Set();
-  cards.forEach(c=>{c.classList.remove('gold','rain');c.querySelector('.win').parentElement.classList.add('spin');c.querySelector('.num').classList.remove('on')});
+  cards.forEach(c=>{c.classList.remove('gold','rain');c.classList.add('spin');c.querySelector('.num').classList.remove('on')});
   const tick=setInterval(()=>{cards.forEach(c=>{if(!stopped.has(c))c.querySelector('.num').textContent='+'+R(0,9)});snd('tick')},70);
+  if((hasRain||rares>=2)&&Math.random()<.75||rares>=3){await sleep(350);if(!skip)await cutin(L('call1'),L('call1s'),'red')}
+  const tiers={};STATS.forEach(k=>tiers[k]=tierOf(G.st[k]));
   for(let i=0;i<cards.length;i++){const c=cards[i],k=c.dataset.k,r=res[k];
     await sleep(i===0?520:240);if(r.kind!=='n')await sleep(380);
     stopped.add(c);c.classList.remove('spin');const n=c.querySelector('.num');n.textContent='+'+r.v;n.classList.add('on');
-    if(r.kind==='g'){c.classList.add('gold');snd('gold')}else if(r.kind==='r'){c.classList.add('rain');snd('rain');award(ENDS.length)}else snd('stop');
+    if(r.kind==='g'){c.classList.add('gold');snd('gold');burst(c,14)}else if(r.kind==='r'){c.classList.add('rain');snd('rain');burst(c,30);flash();shake();award(ENDS.length)}else snd('stop');
+    c.querySelector('.tag').textContent=r.kind==='r'?L('mashimashi'):L('mashi');
     G.st[k]=Math.min(100,G.st[k]+r.v+(G.y<=3?1:0));c.querySelector('.rv b').textContent=G.st[k];c.querySelector('.bar span').style.width=G.st[k]+'%'}
   clearInterval(tick);
-  // 出来事
+  if(rares>=3){flash();shake();moyashiRain(70);await cutin(L('zenmashi'),L('zenmashiS'),'rain')}
   if(Math.random()<.7){const pool=G.y<=3?EVT.train:EVT.open,e=pool[R(0,pool.length-1)];
     for(const[k,v]of Object.entries(e[0]))G.st[k]=Math.max(0,Math.min(100,G.st[k]+v));showEvent(e)}
   if(STATS.some(k=>G.st[k]>=100))award(ENDS.length+1);
+  const ups=STATS.filter(k=>tierOf(G.st[k])>tiers[k]);ups.forEach((k,i)=>{const c=document.querySelector('.reel[data-k='+k+']');c.classList.remove('up');void c.offsetWidth;c.classList.add('up');setTimeout(()=>toast(L('tierUp')(sname(k),L('tier')[k][tierOf(G.st[k])])),i*900)});if(ups.length)snd('badge');
   spinning=false;skip=false;render();
   await sleep(250);
   if(G.y===3)await cp3();else if(G.y===6)await cp6();else if(G.y===9)await cp9();else if(G.y===12)await finale();
 }
-async function cp3(){const s=score(G.st,null),p=pct(s,3),g=p>=.9?'S':p>=.6?'A':p>=.25?'B':'C';
-  G.shop=G.st.biz<22?'stall':G.st.biz<32?'small':'station';snd('judge');
-  openDlg('<h3>'+esc(L('cp3h'))+'</h3><div class="em">'+g+'</div><p>'+esc(L('cp3')(g))+'</p><div class="kv"><div>'+esc(L('grade'))+'<b>'+g+'</b></div><div>'+esc(L('shopType'))+'<b>'+esc(L('shops')[G.shop])+'</b></div><div>'+esc(L('rankL'))+'<b>'+esc(L('rank')(rankOf(s,3)))+'</b></div></div><div class="acts"><button class="pri" data-v="1">'+esc(L('ok'))+'</button></div>',true);
-  await waitBtn('button');
-  openDlg('<h3>'+esc(L('styleH'))+'</h3><p>'+esc(L('styleP'))+'</p><div class="styles">'+STYLE_IDS.map(id=>{const[n,d]=L('sty')[id];return'<button type="button" data-v="'+id+'"><b>'+esc(n)+'</b>　<small style="display:inline">★ '+STYLES[id].map(sname).join('・')+'</small><small>'+esc(d)+'</small></button>'}).join('')+'</div>',true);
-  G.style=await waitBtn('.styles button');snd('stop');closeDlg();
-  if(!usedStyles.includes(G.style)){usedStyles.push(G.style);ls.set('styles',usedStyles)}
-  if(STYLE_IDS.every(s=>usedStyles.includes(s)))award(ENDS.length+2);
-  render()}
-async function cp6(){const s=score(G.st,G.style),p=pct(s,6),n=p>=.97?5:p>=.85?4:p>=.55?3:p>=.2?2:1;G.stars=n;snd(n>=4?'fanfare':'judge');if(n===5)award(ENDS.length+3);
-  openDlg('<h3>'+esc(L('cp6h'))+'</h3><div class="stars">'+'★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span></div><p>'+esc(L('cp6')(n))+'</p><div class="acts"><button class="pri" data-v="1">'+esc(L('ok'))+'</button></div>',true);
-  await waitBtn('button');closeDlg()}
-async function cp9(){const s=score(G.st,G.style),p=pct(s,9),n=Math.max(1,Math.min(50,Math.ceil(50*(1-p))));G.fest=n;snd(n<=3?'fanfare':'judge');
-  openDlg('<h3>'+esc(L('cp9h'))+'</h3><div class="em">'+(n===1?'🏆':n<=3?'🥇':'🎪')+'</div><p>'+esc(L('cp9')(n))+'</p><div class="acts"><button class="pri" data-v="1">'+esc(L('ok'))+'</button></div>',true);
-  await waitBtn('button');closeDlg()}
+async function cp3(){const s=score(G.st),p=pct(s,3),g=p>=.9?'S':p>=.6?'A':p>=.25?'B':'C';
+  G.shop=p>=.7?'campus':p>=.3?'station':'alley';snd('judge');render();
+  await okDlg(L('cp3h'),'<div class="em stamp">'+g+'</div>',L('cp3')(g)+'　'+L('shopType')+'：'+L('shops')[G.shop])}
+async function cp6(){const s=score(G.st),p=pct(s,6),n=p>=.97?5:p>=.85?4:p>=.55?3:p>=.2?2:1;snd(n>=4?'fanfare':'judge');if(n===5)award(ENDS.length+2);
+  await okDlg(L('cp6h'),'<div class="stars">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'on':'')+'" style="animation-delay:'+(i*.18)+'s">★</i>').join('')+'</div>',L('cp6')(n))}
+async function cp9(){const s=score(G.st),p=pct(s,9),n=Math.max(2,Math.round(4+260*Math.pow(p,3)));snd(n>=100?'fanfare':'judge');if(n>=200)award(ENDS.length+3);
+  const pp=okDlg(L('cp9h'),'<div class="line">'+'<i>🚶</i>'.repeat(Math.min(14,Math.ceil(n/15)))+'</div><div class="em" id="lineN">0</div>',L('cp9')(n));countUp($('lineN'),n,1200,v=>lang==='ja'?v+'人':String(v));if(n>=100)moyashiRain(40);await pp}
 let lastEnd=null;
-async function finale(){const s=score(G.st,G.style),r=rankOf(s,12),e=endingOf(G.st,s);
+async function finale(){const s=score(G.st),r=rankOf(s,12),e=endingOf(G.st,s);
   if(!G.done){G.done=true;award(ENDS.indexOf(e));if(r===1)award(ENDS.length+4);
-    logs.unshift({d:Date.now(),e,s:G.style,r,sc:+s.toFixed(1)});logs=logs.slice(0,50);ls.set('log',logs)}
-  lastEnd={e,s,r,style:G.style};bgmStop();await slurp();snd(e==='closed'?'bad':'end');showEnding()}
+    logs.unshift({d:Date.now(),e,r,sc:+s.toFixed(1)});logs=logs.slice(0,50);ls.set('log',logs)}
+  lastEnd={e,s,r};bgmStop();await cutin(L('tenchi'),'','red');await slurp();snd(e==='closed'?'bad':'end');showEnding()}
 // 結果の前の「ススれ！」演出（タップで飛ばせる）
 function slurp(){return new Promise(res=>{const el=$('slurp');el.querySelector('b').textContent=L('slurp');el.hidden=false;void el.offsetWidth;el.classList.add('on');snd('slurp');
   let done=false;const fin=()=>{if(done)return;done=true;el.classList.remove('on');el.hidden=true;res()};el.addEventListener('click',fin,{once:true});setTimeout(fin,1900)})}
-function showEnding(){const{e,s,r,style}=lastEnd,[t,d]=L('end')[e];
-  const txt=L('share')(t,L('styleShort')(style),L('rank')(r));
+function showEnding(){const{e,s,r}=lastEnd,[t,d]=L('end')[e];
+  const txt=L('share')(t,L('rank')(r));
   openDlg('<h3>'+esc(L('endH'))+'</h3><div class="em">'+EMO[e]+'</div><h4>'+esc(t)+'</h4><p>'+esc(d)+'</p>'+
    '<div class="kv"><div>'+esc(L('final'))+'<b>'+s.toFixed(1)+'</b></div><div>'+esc(L('rankL'))+'<b>'+esc(L('rank')(r))+'</b></div><div>'+esc(L('custL'))+'<b>'+customers(s)+'</b></div></div>'+
    '<div class="sh"><h3>'+esc(L('shareHead'))+'</h3><textarea id="shText" readonly>'+esc(txt+'\n'+URL_GAME)+'</textarea><div class="btns"><a class="shX" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(URL_GAME)+'">X</a><a class="shL" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(URL_GAME)+'&text='+encodeURIComponent(txt)+'">LINE</a><button class="shC" id="shCopy" type="button">'+esc(L('copy'))+'</button></div></div>'+
@@ -435,14 +489,14 @@ function showEnding(){const{e,s,r,style}=lastEnd,[t,d]=L('end')[e];
   waitBtn('.acts button').then(v=>{closeDlg();lastEnd=null;if(v==='again')newGame();else toTitle()})}
 
 // ===== タイトル・記録・実績 =====
-function newGame(){G={y:0,st:{},focus:null,style:null,shop:null,done:false};STATS.forEach(k=>G.st[k]=R(4,12));
+function newGame(){G={y:0,st:{},shop:null,done:false};STATS.forEach(k=>G.st[k]=R(4,12));
   $('title').hidden=true;$('game').hidden=false;showEvent(null);
   document.querySelectorAll('.reel').forEach(c=>{c.classList.remove('gold','rain','spin');const n=c.querySelector('.num');n.textContent='—';n.classList.remove('on')});
   render();ensureAC();bgmStart();snd('stop');scrollTo({top:0})}
 function toTitle(){G=null;spinning=false;bgmStop();$('game').hidden=true;$('title').hidden=false;scrollTo({top:0})}
 function showRecords(){const best=logs.length?logs.reduce((a,b)=>ENDS.indexOf(b.e)>ENDS.indexOf(a.e)||(b.e===a.e&&b.r<a.r)?b:a):null;
   const dt=t=>{const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()};
-  openDlg('<h3>'+esc(L('recH'))+'</h3>'+(best?'<p>'+esc(L('recBest'))+'：'+EMO[best.e]+' <b>'+esc(L('end')[best.e][0])+'</b>（'+esc(L('rank')(best.r))+'）</p><ul class="log">'+logs.slice(0,30).map(g=>'<li><span>'+EMO[g.e]+'</span><span>'+esc(L('end')[g.e][0])+'</span><span>'+esc(L('styleShort')(g.s))+' · '+esc(L('rank')(g.r))+' · '+dt(g.d)+'</span></li>').join('')+'</ul>':'<p>'+esc(L('recNone'))+'</p>')+'<div class="acts"><button data-v="1">'+esc(L('close'))+'</button></div>');
+  openDlg('<h3>'+esc(L('recH'))+'</h3>'+(best?'<p>'+esc(L('recBest'))+'：'+EMO[best.e]+' <b>'+esc(L('end')[best.e][0])+'</b>（'+esc(L('rank')(best.r))+'）</p><ul class="log">'+logs.slice(0,30).map(g=>'<li><span>'+EMO[g.e]+'</span><span>'+esc(L('end')[g.e][0])+'</span><span>'+esc(L('rank')(g.r))+' · '+dt(g.d)+'</span></li>').join('')+'</ul>':'<p>'+esc(L('recNone'))+'</p>')+'<div class="acts"><button data-v="1">'+esc(L('close'))+'</button></div>');
   waitBtn('.acts button').then(closeDlg)}
 function showBadges(){const list=[...ENDS.map((e,i)=>({i,n:L('end')[e][0],c:L('endCond')(L('end')[e][0])})),...L('bx').map((b,j)=>({i:ENDS.length+j,n:b[0],c:b[1]}))];
   openDlg('<h3>'+esc(L('badgeH'))+' '+owned.length+'/'+BADGE_N+'</h3><div class="badges">'+list.map(b=>{const on=owned.includes(b.i);return'<div class="'+(on?'on':'')+'"><b>'+(on?esc(b.n):'？？？')+'</b>'+esc(b.c)+'</div>'}).join('')+'</div><div class="acts"><button data-v="1">'+esc(L('close'))+'</button></div>');
@@ -472,24 +526,26 @@ function snd(kind){if(!AC||!soundOn)return;const t=AC.currentTime;
   if(kind==='slurp'){taiko(t,.5);noise(t,.01,.0001,100);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=true;f.type='bandpass';f.Q.value=3;
     f.frequency.setValueAtTime(500,t+.15);f.frequency.exponentialRampToValueAtTime(3500,t+.9);g.gain.setValueAtTime(.0001,t+.15);g.gain.linearRampToValueAtTime(.35,t+.3);g.gain.setValueAtTime(.35,t+.75);g.gain.exponentialRampToValueAtTime(.0001,t+1);
     s.connect(f);f.connect(g);g.connect(MASTER);s.start(t+.15);s.stop(t+1.05);taiko(t+1.1,.45)}
+  if(kind==='call'){taiko(t,.45);[[79,0],[74,.16]].forEach(([m,d])=>{osc(NT(m),t+d,.4,.09,'square');osc(NT(m+12),t+d,.3,.03,'sine')});noise(t,.3,.08,3000)}
+  if(kind==='zen'){for(let i=0;i<6;i++)taiko(t+i*.07,.3);[62,67,69,74,79,81,86,91].forEach((m,i)=>osc(NT(m),t+.1+i*.05,.5,.06,'square'));osc(NT(38),t,1.2,.15,'sawtooth',NT(62))}
   if(kind==='bad'){[[69,0],[67,.25],[64,.5],[62,.8]].forEach(([m,d])=>osc(NT(m),t+d,.5,.08,'triangle'));taiko(t+.8,.3)}
 }
-// BGM：屋台の夜をイメージした、ヨナ抜き（D・E・G・A・B）の明るいループ。太鼓とシェイカーつき
+// BGM：ヨナ抜き（D・E・G・A・B）の力強いループ。太鼓とシェイカーつき
 const ROOT=[50,43,45,40,50,47,43,45];
 const MEL=[[74,,76,,74,,71,,69,,71,,74,,,,],[76,,79,,76,,74,,71,,69,,67,,,,],[69,,71,,74,,76,,74,,71,,69,,67,,],[64,,67,,69,,71,,69,,,,67,,,,],
            [74,,76,,79,,81,,79,,76,,74,,,,],[76,,74,,71,,74,,76,,79,,76,,,,],[74,,71,,69,,67,,69,,71,,74,,,,],[71,,69,,67,,64,,62,,,,,,,,]];
 let bgmOn=false,bgmStep=0,bgmNext=0,bgmTimer=null;
-function bgmTick(){if(!AC)return;const st=60/112/4;
+function bgmTick(){if(!AC)return;const st=60/120/4;
   while(bgmNext<AC.currentTime+.15){const t=bgmNext,i=bgmStep%128,bar=Math.floor(i/16)%8,s=i%16,r=ROOT[bar];
-    if(s===0||s===8)taiko(t,.22,MUS);if(s===14)taiko(t,.1,MUS);
-    if(s%4===0)osc(NT(r-12),t,st*3.4,.13,'triangle',null,MUS);
+    if(s===0||s===8)taiko(t,.24,MUS);if(s===6||s===14)taiko(t,.12,MUS);
+    if(s%4===0)osc(NT(r-12),t,st*3.4,.14,'triangle',null,MUS);
     if(s%4===2)osc(NT(r+7),t,st*1.2,.05,'triangle',null,MUS);
     if(s%2===1)noise(t,.04,.05,6000,MUS);
     const m=MEL[bar][s];if(m){osc(NT(m),t,st*(MEL[bar][s+2]?1.9:3.5),.06,'square',null,MUS);osc(NT(m+12),t,st*.8,.015,'sine',null,MUS)}
     bgmStep++;bgmNext+=st}}
 function bgmStart(){if(!ensureAC()||bgmOn||!soundOn)return;bgmOn=true;bgmNext=AC.currentTime+.08;MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setValueAtTime(.5,AC.currentTime);bgmTimer=setInterval(bgmTick,40);bgmTick()}
 function bgmStop(){if(!bgmOn)return;bgmOn=false;clearInterval(bgmTimer);if(AC){MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setValueAtTime(.5,AC.currentTime);MUS.gain.linearRampToValueAtTime(.0001,AC.currentTime+.25);setTimeout(()=>{if(!bgmOn&&AC)MUS.gain.setValueAtTime(.5,AC.currentTime)},300)}}
-function setSound(on){soundOn=on;ls.set('sound',on);if(MASTER)MASTER.gain.value=on?1:0;$('soundBtn').textContent=L('sound')(on);if(on&&G&&!$('game').hidden)bgmStart();if(!on)bgmStop()}
+function setSound(on){soundOn=on;ls.set('sound',on);if(MASTER)MASTER.gain.value=on?1:0;$('soundBtn').textContent=L('sound')(on);if(on&&G&&!$('game').hidden&&!lastEnd)bgmStart();if(!on)bgmStop()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else if(G&&!$('game').hidden&&!lastEnd)bgmStart()});
 
 // ===== 言語の反映 =====
@@ -500,7 +556,6 @@ function applyLang(){document.documentElement.lang=lang;document.title=L('doc');
   renderReels();render();if(lastEnd&&dlg.open)showEnding()}
 
 // ===== 入力 =====
-$('reels').addEventListener('click',e=>{const c=e.target.closest('.reel');if(!c||!G||spinning||G.y>=YEARS)return;const k=c.dataset.k;G.focus=G.focus===k?null:k;snd('tick');render()});
 $('spinBtn').addEventListener('click',()=>{if(G)spin()});
 $('startBtn').addEventListener('click',newGame);
 $('quitBtn').addEventListener('click',()=>{if(!spinning)toTitle()});
@@ -509,8 +564,8 @@ $('recBtn').addEventListener('click',showRecords);
 $('badgeBtn').addEventListener('click',showBadges);
 $('helpBtn').addEventListener('click',()=>{if(!dlgLock)showHelp()});
 $('soundBtn').addEventListener('click',()=>{ensureAC();setSound(!soundOn)});
-$('langBtn').addEventListener('click',()=>{lang=lang==='ja'?'en':'ja';try{localStorage.setItem('beg-lang',lang)}catch(err){}applyLang()});
-addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&G&&!$('game').hidden&&!dlg.open&&document.activeElement?.closest?.('.reel')==null){e.preventDefault();spin()}});
+$('langBtn').addEventListener('click',()=>{if(dlgLock&&!lastEnd)return;lang=lang==='ja'?'en':'ja';try{localStorage.setItem('beg-lang',lang)}catch(err){}applyLang()});
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&G&&!$('game').hidden&&!dlg.open){e.preventDefault();spin()}});
 
 buildReels();applyLang();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
