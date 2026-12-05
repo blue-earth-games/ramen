@@ -269,6 +269,15 @@ body.shake .wrap{animation:shk .45s}
 .nood{inset:0;width:100%;height:100%}
 .nood path{fill:none;stroke:#f2c75e;stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 2px 0 #b8862e);animation:slurpN .9s cubic-bezier(.6,0,.9,.5) forwards;animation-delay:var(--d)}
 @keyframes slurpN{0%{transform:translateY(0)}100%{transform:translateY(-130vh)}}
+.glare{left:50%;top:9vh;width:min(92vw,520px);transform:translateX(-50%);animation:glareIn 1.9s ease-out forwards}
+.glare svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes glareIn{0%{opacity:0;transform:translateX(-50%) scale(1.6)}12%{opacity:1;transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1.03)}}
+.glare .eye{animation:squint 1.9s ease-in-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes squint{0%{transform:scaleY(.1)}14%{transform:scaleY(1)}40%{transform:scaleY(.55)}100%{transform:scaleY(.55)}}
+.glare .glint{opacity:0;transform-box:fill-box;transform-origin:center;animation:glint .7s .35s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes glint{0%{opacity:0;transform:scale(0) rotate(0)}40%{opacity:1;transform:scale(1.4) rotate(45deg)}100%{opacity:.9;transform:scale(1) rotate(90deg)}}
+.glare .beam{opacity:0;animation:beam .5s .35s forwards}
+@keyframes beam{30%{opacity:.9}100%{opacity:0}}
 .abura{position:fixed;z-index:19;width:14px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#f2ead8 60%,#d9ccb0);box-shadow:0 0 6px #fff8;pointer-events:none;animation:fall 1.6s linear forwards}
 .girlfx{right:-60vw;bottom:0;width:min(78vw,420px);animation:girlIn 2.3s cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes girlIn{0%{right:-60vw}18%{right:2vw}82%{right:2vw;opacity:1}100%{right:4vw;opacity:0}}
@@ -278,7 +287,7 @@ body.shake .wrap{animation:shk .45s}
 @keyframes chop{to{transform:translateY(-10px) rotate(-4deg)}}
 @keyframes mog{to{transform:scale(1.15)}}
 @keyframes spk{to{opacity:.2;transform:scale(.6)}}
-#cut.premium.on .band{animation:cutin 2s cubic-bezier(.2,.9,.3,1) forwards,rain .6s linear infinite}@media (prefers-reduced-motion:reduce){#cut.on .band{animation:none;transform:rotate(-6deg)}.girl *{animation:none!important}.dlg .stars i.on{animation:none;opacity:1;transform:none}}</style>
+#cut.premium.on .band{animation:cutin 2s cubic-bezier(.2,.9,.3,1) forwards,rain .6s linear infinite}@media (prefers-reduced-motion:reduce){#cut.on .band{animation:none;transform:rotate(-6deg)}.girl *,.glare *{animation:none!important}.glare .glint{opacity:1}.dlg .stars i.on{animation:none;opacity:1;transform:none}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -581,6 +590,15 @@ const FX={
    let h='';for(let i=0;i<7;i++){const x=20+i*10;h+='<path style="--d:'+(i*.05)+'s" d="M'+x+' 110 q6 -10 0 -20 t0 -20 t0 -20 t0 -20 t0 -20 t0 -20 t0 -20" vector-effect="non-scaling-stroke"/>'}sv.innerHTML=h;addFx(sv,1800);
    ono(lang==='ja'?'ズルズルッ！':'SLUUURP!',50,62,-6,.1);ono(lang==='ja'?'ワシワシ':'CHEW CHEW',28,30,12,.5);snd('slurp')},
  abura(){if(reduce)return;for(let i=0;i<70;i++){const p=document.createElement('i');p.className='abura';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.animationDelay=Math.random()*.7+'s';p.style.setProperty('--r','0deg');addFx(p,2400)}ono(lang==='ja'?'ギトギト！':'GLISTEN!',50,72,-4,.2)},
+ glare(){const d=document.createElement('div');d.className='fx glare';
+   const eye=(x,f)=>'<g transform="translate('+x+' 0) scale('+f+' 1)">'+
+    '<path d="M-90 38 L50 74 L58 54 L-82 18z" fill="#120a08"/>'+
+    '<path class="eye" d="M-78 104 Q-20 70 52 96 Q-10 124 -78 104z" fill="#fff8e8" stroke="#120a08" stroke-width="5"/>'+
+    '<g class="eye"><circle cx="10" cy="98" r="14" fill="#3a0d09"/><circle cx="10" cy="98" r="6" fill="#000"/></g>'+
+    '<path class="beam" d="M10 98 L-200 60 L-200 136z" fill="#ff5a3c" opacity="0"/>'+
+    '<path class="glint" d="M16 92 l5 -26 l5 26 l26 5 l-26 5 l-5 26 l-5 -26 l-26 -5z" fill="#fff"/></g>';
+   d.innerHTML='<svg viewBox="0 0 400 170" aria-hidden="true"><defs><radialGradient id="glr"><stop offset="0" stop-color="#ff3b1f" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient></defs><ellipse cx="200" cy="96" rx="200" ry="70" fill="url(#glr)"/>'+eye(110,1)+eye(290,-1)+'</svg>';
+   addFx(d,2100);ono(lang==='ja'?'ギラッ！':'GLARE!',50,66,-6,.35);setTimeout(()=>snd('glint'),350)},
  girl(){const d=document.createElement('div');d.className='fx girlfx';d.innerHTML=girlSVG();addFx(d,2500);ono(lang==='ja'?'もぐもぐ':'NOM NOM',30,66,-10,.4);moyashiRain(30)}
 };
 function shake(){if(reduce)return;document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake')}
@@ -601,7 +619,7 @@ function stamp(ok){const el=$('stampFx');el.textContent=ok?L('ate'):L('retire');
 // [日本語, 日本語の下の行, 英語, 英語の下の行, 見た目, 重み, 出るのに必要な当たりの強さ]
 const CUTS=[
  ['ニンニク入れますか？','……店主がこちらを見ている','Garlic with that?','...the master is watching you','red',40,0],
- ['……','店主の無言の圧','......','The master\'s silent stare','dark',25,0],
+ ['……','店主の無言の圧。鋭い眼光が刺さる','......','The master\'s silent pressure. A piercing glare','dark',25,0,'glare'],
  ['ロット、来ます','6人分の丼が並ぶ','Here comes the batch','Six bowls lined up','blue',15,0,'slurp'],
  ['麺、硬めで','ワシワシの麺をすすれ','Noodles, firm please','Slurp those chewy noodles','green',10,1,'slurp'],
  ['ヤサイの山がそびえ立つ','標高、さらに上へ','The veggie mountain rises','Higher and higher','green',6,1],
@@ -749,6 +767,7 @@ function snd(kind){if(!AC||!soundOn)return;const t=AC.currentTime;
   if(kind==='ate'){[[74,0],[79,.1],[83,.2]].forEach(([m,d])=>osc(NT(m),t+d,.25,.07,'square'));taiko(t,.3)}
   if(kind==='call'){taiko(t,.45);[[79,0],[74,.16]].forEach(([m,d])=>{osc(NT(m),t+d,.4,.09,'square');osc(NT(m+12),t+d,.3,.03,'sine')});noise(t,.3,.08,3000)}
   if(kind==='zen'){for(let i=0;i<6;i++)taiko(t+i*.07,.3);[62,67,69,74,79,81,86,91].forEach((m,i)=>osc(NT(m),t+.1+i*.05,.5,.06,'square'));osc(NT(38),t,1.2,.15,'sawtooth',NT(62))}
+  if(kind==='glint'){[[96,0],[103,.05],[108,.1]].forEach(([m,d])=>osc(NT(m),t+d,.5,.05,'sine'));osc(NT(40),t,.6,.12,'sawtooth',NT(28));noise(t,.15,.06,5000)}
   if(kind==='clank'){noise(t,.12,.25,1800);osc(900+Math.random()*900,t,.18,.05,'square',300)}
   if(kind==='whoosh'){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();if(!NOISE)noise(t,.01,.0001,100);s.buffer=NOISE;f.type='bandpass';f.Q.value=2;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(4000,t+.5);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.35,t+.1);g.gain.exponentialRampToValueAtTime(.0001,t+.6);s.connect(f);f.connect(g);g.connect(MASTER);s.start(t);s.stop(t+.65);taiko(t,.5)}
   if(kind==='bad'){[[69,0],[67,.25],[64,.5],[62,.8]].forEach(([m,d])=>osc(NT(m),t+d,.5,.08,'triangle'));taiko(t+.8,.3)}
