@@ -144,6 +144,9 @@ dialog::backdrop{background:#07040acc}
 #slurp .steam{position:absolute;left:50%;top:-40px;width:120px;height:60px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,transparent 0 22px,#fff3d655 22px 26px);filter:blur(3px);opacity:0}
 #slurp.on b{animation:slurpIn .5s cubic-bezier(.2,1.6,.4,1) forwards,shake .12s .55s 6}
 #slurp.on .bowl2{animation:fadeUp .4s .3s forwards}
+#slurp .tapme{display:block;font-style:normal;font-weight:800;font-size:16px;color:var(--cream);margin-top:18px;opacity:0}
+#slurp.on .tapme{animation:fadeUp .4s 1.2s forwards,blink 1.2s 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
 #slurp.on .steam{animation:steam 1.4s .4s forwards}
 @keyframes slurpIn{to{transform:scale(1) rotate(-4deg);opacity:1}}
 @keyframes shake{0%,100%{translate:0 0}25%{translate:-5px 2px}75%{translate:5px -2px}}
@@ -282,7 +285,7 @@ body.shake .wrap{animation:shk .45s}
 <div id="cut" hidden><div class="band"><b></b><small></small></div></div>
 <div id="flash"></div>
 <div id="stampFx"></div>
-<div id="slurp" hidden><div><span class="steam"></span><b>ススれ！</b><span class="bowl2">🍜</span></div></div>
+<div id="slurp" hidden><div><span class="steam"></span><b>ススれ！</b><span class="bowl2">🍜</span><em class="tapme" id="tapme">タップしてすする</em></div></div>
 
 <script>
 {
@@ -324,7 +327,7 @@ const TX={
   cp:{3:'大',6:'全マシ',9:'大会',12:'最後'},
   ok:'つぎへ',again:'もう一度',close:'閉じる',toTitle:'タイトルへ',
   order:(v,b,g)=>v+'杯目　'+b+'（'+g+'）',ate:'完食！',retire:'リタイア…',newBest:g=>'自己ベスト更新！ '+g,
-  call1:'ニンニク入れますか？',call1s:'……店主がこちらを見ている',zenmashi:'ヤサイマシマシ ニンニクアブラカラメ！',zenmashiS:'全マシ！！',tenchi2:'天地返し！',slurp:'ススれ！',
+  call1:'ニンニク入れますか？',call1s:'……店主がこちらを見ている',zenmashi:'ヤサイマシマシ ニンニクアブラカラメ！',zenmashiS:'全マシ！！',tenchi2:'天地返し！',slurp:'ススれ！',tapme:'タップしてすする',
   cp3h:'3杯目　大デビュー',cp3a:'店主「……大、いけますか？」',cp3:g=>({S:'店主は無言でうなずいた。認められたようだ。',A:'店主「次も大で」',B:'店主「無理すんなよ」',C:'店主「……小にしときな」'})[g],grade:'店主の目',
   cp6h:'6杯目　全マシ挑戦',cp6:(ok,m)=>ok?'2,000gの全マシを '+m+'分 で完食！ 拍手が起きた。':'2,000gの全マシに挑んだが、あと少しでリタイア……',
   cp9h:'9杯目　大食い大会',cp9:n=>'出場50人のうち '+n+'位！'+(n===1?' 優勝だ！':n<=3?' 表彰台！':n<=10?' 上位に入った。':' 次こそは。'),
@@ -362,7 +365,7 @@ const TX={
   cp:{3:'Large',6:'Extra',9:'Contest',12:'Last'},
   ok:'Next',again:'Play again',close:'Close',toTitle:'Title',
   order:(v,b,g)=>'Bowl '+v+': '+b+' ('+g+')',ate:'Finished!',retire:'Gave up...',newBest:g=>'New personal best! '+g,
-  call1:'Garlic with that?',call1s:'...the master is watching you',zenmashi:'Extra-extra veggies, garlic, fat, karame!',zenmashiS:'EVERYTHING EXTRA!!',tenchi2:'FLIP THE BOWL!',slurp:'SLURP!',
+  call1:'Garlic with that?',call1s:'...the master is watching you',zenmashi:'Extra-extra veggies, garlic, fat, karame!',zenmashiS:'EVERYTHING EXTRA!!',tenchi2:'FLIP THE BOWL!',slurp:'SLURP!',tapme:'Tap to slurp',
   cp3h:'Bowl 3 — Large debut',cp3a:'The master: "...You going for a large?"',cp3:g=>({S:'The master nodded silently. You\'ve earned respect.',A:'The master: "Large again next time."',B:'The master: "Don\'t push it."',C:'The master: "...Better stick with a small."'})[g],grade:'Master\'s look',
   cp6h:'Bowl 6 — Everything-extra challenge',cp6:(ok,m)=>ok?'You finished a 2,000g everything-extra bowl in '+m+' minutes! The counter applauded.':'You took on a 2,000g everything-extra bowl, but gave up just short...',
   cp9h:'Bowl 9 — Eating contest',cp9:n=>'You placed #'+n+' of 50!'+(n===1?' Champion!':n<=3?' On the podium!':n<=10?' A top-ten finish.':' Next time.'),
@@ -520,9 +523,9 @@ async function finale(){
     logs.unshift({d:Date.now(),e,g:G.best,r,last:m.ok});logs=logs.slice(0,50);ls.set('log',logs);lastEnd={e,r,g:G.best,m}}
   bgmStop();await cutin(bowlName(G.last.w),gfmt(G.last.w),'rain');await cutin(L('tenchi2'),'','red');await slurp();
   snd(G.last.ok?'end':'bad');showEnding()}
-// 結果の前の「ススれ！」演出（タップで飛ばせる）
-function slurp(){return new Promise(res=>{const el=$('slurp');el.querySelector('b').textContent=L('slurp');el.hidden=false;void el.offsetWidth;el.classList.add('on');snd('slurp');
-  let done=false;const fin=()=>{if(done)return;done=true;el.classList.remove('on');el.hidden=true;res()};el.addEventListener('click',fin,{once:true});setTimeout(fin,1900)})}
+// 結果の前の「ススれ！」演出（タップするまで表示する）
+function slurp(){return new Promise(res=>{const el=$('slurp');el.querySelector('b').textContent=L('slurp');$('tapme').textContent=L('tapme');el.hidden=false;void el.offsetWidth;el.classList.add('on');snd('slurp');
+  let done=false;const fin=()=>{if(done)return;done=true;el.classList.remove('on');el.hidden=true;res()};el.addEventListener('click',fin,{once:true})})}
 function showEnding(){const{e,r,g,m}=lastEnd,[t,d]=L('end')[e];
   const txt=L('share')(gfmt(g),t,L('rank')(r));
   openDlg('<h3>'+esc(L('lastH'))+'</h3><p class="lastm"><b class="'+(m.ok?'ok':'ng')+'">'+esc(m.ok?L('lastOk'):L('lastNg'))+'</b><br><small>'+esc(bowlName(m.w))+'（'+gfmt(m.w)+'）</small></p>'+
