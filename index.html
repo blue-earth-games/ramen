@@ -359,8 +359,8 @@ const EATERS=100000;
 // モード：12杯（ふつう）と24杯（12杯を完走すると解禁）
 const MODES={12:{cp:{3:'cp3',6:'cp6',9:'contest',12:'finale'},story:{4:'m1',8:'m2'}},24:{cp:{3:'cp3',6:'cp6',12:'contest',18:'national',24:'finale'},story:{4:'m1',9:'m2',15:'m3',21:'m4'}}};
 // 6つのリール：大食い客としての力
-const STATS=['ibukuro','ago','tenchi','abura','haya','konjo'];
-const ICON={ibukuro:'🫃',ago:'🦷',tenchi:'🥢',abura:'🫧',haya:'⏱️',konjo:'🔥'};
+const STATS=['ibukuro','ago','tenchi','abura','haya','ninniku'];
+const ICON={ibukuro:'🫃',ago:'🦷',tenchi:'🥢',abura:'🫧',haya:'⏱️',ninniku:'🧄'};
 // 1杯ごとの「最高完食量」の平均と散らばり（シミュレーションで出した値）。全国順位に使う
 const NORMS={12:[[335,244],[586,227],[808,208],[994,199],[1167,209],[1297,230],[1424,271],[1619,318],[1825,340],[2048,349],[2337,314],[2606,342]],
  24:[[337,244],[590,226],[811,207],[995,201],[1170,208],[1337,225],[1507,249],[1681,278],[1862,302],[2044,321],[2229,339],[2408,355],[2584,371],[2772,385],[2958,397],[3142,409],[3326,417],[3507,423],[3686,428],[3860,430],[4031,433],[4203,431],[4405,423],[4895,411]]};
@@ -389,8 +389,8 @@ const TX={
   sound:on=>on?'音：ON':'音：OFF',langBtn:'EN',langLabel:'Switch to English',
   support:'☕ 開発者を応援する（$1〜）',note:'店名・人物・出来事はすべて架空です',
   flow:['小ラーメン','大デビュー','全マシ挑戦','大食い大会','最後の一杯'],
-  stat:{ibukuro:'胃袋',ago:'アゴ力',tenchi:'天地返し',abura:'アブラ耐性',haya:'早食い',konjo:'根性'},
-  tier:{ibukuro:['人並み','大盛り胃袋','底なし','ブラックホール'],ago:['ふつう','ワシワシ対応','鋼のアゴ','麺を噛み砕く'],tenchi:['できない','ぎこちない','華麗','芸術的'],abura:['もたれる','平気','背脂歓迎','アブラが飲み物'],haya:['マイペース','ロットを守る','ロット最速','一瞬'],konjo:['すぐ満腹','粘る','不屈','鬼神']},
+  stat:{ibukuro:'胃袋',ago:'アゴ力',tenchi:'天地返し',abura:'アブラ耐性',haya:'早食い',ninniku:'ニンニク耐性'},
+  tier:{ibukuro:['人並み','大盛り胃袋','底なし','ブラックホール'],ago:['ふつう','ワシワシ対応','鋼のアゴ','麺を噛み砕く'],tenchi:['できない','ぎこちない','華麗','芸術的'],abura:['もたれる','平気','背脂歓迎','アブラが飲み物'],haya:['マイペース','ロットを守る','ロット最速','一瞬'],ninniku:['におう程度','ニンニクマシ','ニンニクマシマシ','ニンニクが主食']},
   tierUp:(s,n)=>s+'が「'+n+'」に！',
   visit:v=>v+'杯目',of:n=>'/ '+n,rankL:'全国の大食い客10万人中',rank:n=>n.toLocaleString()+'位',bestL:'最高完食',
   capL:'いま食べられる量',training:'',
@@ -406,7 +406,7 @@ const TX={
   rival:(n,big)=>n===1?'ましろ「……負けた。次は、負けない」':'ましろ「おつかれ。'+(big?'全国':'この大会')+'は、わたしの勝ち」',
   lastH:v=>v+'杯目　最後の一杯',
   condOk:'体調：良好',condRev:'体調：完全復活！ つぎはリベンジの一杯',condSick:(n,l)=>'体調：'+n+'（あと'+l+'杯）',condCap:f=>'食べられる量 ×'+f,
-  sickH:'体調をくずした……',sickMeal:'体調不良で控えめに',recover:'完全復活！',recoverS:'つぎの一杯はリベンジだ',
+  sickH:'体調をくずした……',sickMeal:'体調不良で控えめに',recover:'完全復活！',recoverS:'ニンニクで精をつけた。つぎの一杯はリベンジだ',
   story:{m1:['隣の小柄な女の子が「大 全マシマシ」','名前は、ましろ。涼しい顔で完食していった'],m2:['ましろ「次の大会、出るんでしょ？」','……負けられない'],m3:['ましろ「全国で待ってる」','ライバルは、もっと先にいる'],m4:['ましろ「また、いっしょに食べよ」','最後の一杯が、近づいてくる']},lastOrder:'注文',
   endH:'きみの称号は……',lastOk:'最後の一杯も完食！',lastNg:'最後の一杯はリタイア……',
   end:{rookie:['ヤサイマシの新人','まだまだこれから。でも、あのワシワシの麺が忘れられない。'],
@@ -426,15 +426,15 @@ const TX={
   bx:[['全マシ','虹色の「マシマシ」を出す'],['極めし者','どれかを100にする'],['全マシ完食','6杯目の全マシ挑戦で完食する'],['大会優勝','大食い大会で優勝する'],['3.5キロの壁','最高完食が3,500gをこえる'],['24杯完走','24杯モードを最後まで食べる'],['不死鳥','病み上がりのリベンジで自己ベスト'],['ましろに勝つ','大会でライバルのましろに勝つ'],['5キロの壁','最高完食が5,000gをこえる']],
   endCond:e=>'称号「'+e+'」をとる',
   helpH:'遊び方',
-  helpL:['「1杯たべる」を押すと、6つのリールが回って、大食いの力が上がります。胃袋・アゴ力・天地返し・アブラ耐性・早食い・根性。12回で12杯です。','力に合わせて、毎回その日の一杯を注文します。食べきれれば「完食」、だめなら「リタイア」。','食べすぎると体調をくずします。胃もたれ・風邪・健康診断でE判定……。そのあいだは食べられる量が減りますが、治ればリベンジの一杯！','いちばん多く完食した量（最高完食）で競います。金色は「マシ」、虹色は「マシマシ」。3つ以上で「全マシ」！','3杯目に大デビュー、6杯目に全マシ挑戦、9杯目に大食い大会、12杯目に最後の一杯。ライバルの「ましろ」にも注目。','12杯モードを完走すると、24杯モードが解禁されます。力の上限は150、全国大会もあります。']},
+  helpL:['「1杯たべる」を押すと、6つのリールが回って、大食いの力が上がります。胃袋・アゴ力・天地返し・アブラ耐性・早食い・ニンニク耐性。12回で12杯です。','力に合わせて、毎回その日の一杯を注文します。食べきれれば「完食」、だめなら「リタイア」。','食べすぎると体調をくずします。胃もたれ・風邪・健康診断でE判定……。そのあいだは食べられる量が減りますが、治ればリベンジの一杯！','いちばん多く完食した量（最高完食）で競います。金色は「マシ」、虹色は「マシマシ」。3つ以上で「全マシ」！','3杯目に大デビュー、6杯目に全マシ挑戦、9杯目に大食い大会、12杯目に最後の一杯。ライバルの「ましろ」にも注目。','12杯モードを完走すると、24杯モードが解禁されます。力の上限は150、全国大会もあります。']},
  en:{doc:'Mashimashi Slot',name:'Mashimashi Slot',ttl:'<small>Jiro-style eating challenge</small><span>Mashimashi</span>Slot',
   kicker:'Garlic with that?',lead:'One spin, one bowl.\nExtra-extra veggies, garlic, fat, karame.\nHow many grams can you finish?',
   start:'Step inside',start12:'Step inside<small>12-bowl mode</small>',start24:'24-bowl mode<small>A long road, through sickness and health</small>',locked24:'🔒 24-bowl mode<small>Finish the 12-bowl mode to unlock</small>',unlocked:'24-bowl mode unlocked!',go24:'Take on 24 bowls',records:'Records',badges:'Achievements',help:'How to play',quit:'Title',
   sound:on=>on?'Sound: ON':'Sound: OFF',langBtn:'日本語',langLabel:'日本語に切り替える',
   support:'☕ Support the developer ($1+)',note:'All shops, people and events are fictional',
   flow:['Small bowl','Large debut','Everything extra','Eating contest','The last bowl'],
-  stat:{ibukuro:'Stomach',ago:'Jaw power',tenchi:'Bowl flip',abura:'Fat tolerance',haya:'Speed',konjo:'Grit'},
-  tier:{ibukuro:['Average','Big eater','Bottomless','Black hole'],ago:['Normal','Handles chewy','Steel jaw','Noodle crusher'],tenchi:['Can\'t','Clumsy','Graceful','Art form'],abura:['Heavy','Fine','Loves back fat','Drinks it'],haya:['Own pace','Keeps the batch','Fastest in batch','Instant'],konjo:['Full fast','Hangs on','Unbreakable','Demonic']},
+  stat:{ibukuro:'Stomach',ago:'Jaw power',tenchi:'Bowl flip',abura:'Fat tolerance',haya:'Speed',ninniku:'Garlic tolerance'},
+  tier:{ibukuro:['Average','Big eater','Bottomless','Black hole'],ago:['Normal','Handles chewy','Steel jaw','Noodle crusher'],tenchi:['Can\'t','Clumsy','Graceful','Art form'],abura:['Heavy','Fine','Loves back fat','Drinks it'],haya:['Own pace','Keeps the batch','Fastest in batch','Instant'],ninniku:['A whiff','Extra garlic','Extra-extra garlic','Garlic is a staple']},
   tierUp:(s,n)=>s+': '+n+'!',
   visit:v=>'Bowl '+v,of:n=>'/ '+n,rankL:'Rank of 100,000 eaters',rank:n=>'#'+n.toLocaleString('en-US'),bestL:'Best finished',
   capL:'You can eat now',training:'',
@@ -450,7 +450,7 @@ const TX={
   rival:(n,big)=>n===1?'Mashiro: "...I lost. Next time I won\'t."':'Mashiro: "Good game. '+(big?'Nationals':'This contest')+' goes to me."',
   lastH:v=>'Bowl '+v+' — The last bowl',
   condOk:'Condition: good',condRev:'Condition: fully recovered! Next is the revenge bowl',condSick:(n,l)=>'Condition: '+n+' ('+l+' more)',condCap:f=>'Capacity ×'+f,
-  sickH:'You got sick...',sickMeal:'Taking it easy',recover:'FULLY RECOVERED!',recoverS:'Next bowl is the revenge bowl',
+  sickH:'You got sick...',sickMeal:'Taking it easy',recover:'FULLY RECOVERED!',recoverS:'Garlic got you back on your feet. Next is the revenge bowl',
   story:{m1:['A small girl next to you orders "large, everything extra-extra"','Her name is Mashiro. She finished it with a straight face'],m2:['Mashiro: "You\'re entering the next contest, right?"','...You can\'t lose'],m3:['Mashiro: "I\'ll be waiting at Nationals."','Your rival is still ahead of you'],m4:['Mashiro: "Let\'s eat together again."','The last bowl is getting close']},lastOrder:'Order',
   endH:'Your title is...',lastOk:'You finished the last bowl too!',lastNg:'You gave up on the last bowl...',
   end:{rookie:['Extra-Veggie Rookie','Still a long way to go. But you can\'t forget those chewy noodles.'],
@@ -470,13 +470,13 @@ const TX={
   bx:[['All Mashi','Hit a rainbow MASHIMASHI'],['Mastery','Raise anything to 100'],['Everything-Extra Finish','Finish the everything-extra challenge on bowl 6'],['Contest Champion','Win an eating contest'],['The 3.5kg Wall','Finish more than 3,500g in one bowl'],['24 Bowls','Finish the 24-bowl mode'],['Phoenix','Set a personal best on your revenge bowl after getting sick'],['Beat Mashiro','Beat your rival Mashiro in a contest'],['The 5kg Wall','Finish more than 5,000g in one bowl']],
   endCond:e=>'Earn the title "'+e+'"',
   helpH:'How to play',
-  helpL:['Press "Eat a bowl" and six reels spin to raise your eating power: stomach, jaw power, bowl flip, fat tolerance, speed and grit. Twelve spins, twelve bowls.','Each time, you order a bowl that matches your power. Finish it, or give up.','Eat too much and you get sick: a heavy stomach, a cold, a failed checkup... You eat less while sick, but once you recover, it\'s time for the revenge bowl!','You compete on the biggest bowl you finished (your best). Gold is MASHI, rainbow is MASHIMASHI. Three or more and it\'s EVERYTHING EXTRA!','Large debut on bowl 3, the everything-extra challenge on bowl 6, an eating contest on bowl 9, and the last bowl on bowl 12. Watch out for your rival, Mashiro.','Finish the 12-bowl mode to unlock the 24-bowl mode: stats go up to 150, and there is a national championship.']}
+  helpL:['Press "Eat a bowl" and six reels spin to raise your eating power: stomach, jaw power, bowl flip, fat tolerance, speed and garlic tolerance. Twelve spins, twelve bowls.','Each time, you order a bowl that matches your power. Finish it, or give up.','Eat too much and you get sick: a heavy stomach, a cold, a failed checkup... You eat less while sick, but once you recover, it\'s time for the revenge bowl!','You compete on the biggest bowl you finished (your best). Gold is MASHI, rainbow is MASHIMASHI. Three or more and it\'s EVERYTHING EXTRA!','Large debut on bowl 3, the everything-extra challenge on bowl 6, an eating contest on bowl 9, and the last bowl on bowl 12. Watch out for your rival, Mashiro.','Finish the 12-bowl mode to unlock the 24-bowl mode: stats go up to 150, and there is a national championship.']}
 };
 const L=k=>{const v=TX[lang][k];return v===undefined?TX.ja[k]:v};
 const sname=k=>L('stat')[k];
 
 // 1杯ごとの出来事
-const EVT=[[{konjo:3},'行列で2時間待った。気合いが入る','You waited two hours in line. Fired up'],[{ago:3},'ワシワシの麺に負けなかった','The chewy noodles didn\'t beat you'],[{tenchi:3},'天地返しが決まった','You nailed the bowl flip'],[{abura:3},'背脂がしみる……でも平気だ','The back fat hits hard... but you\'re fine'],[{haya:3},'ロットの中でいちばんに丼を上げた','You were first in the batch to finish'],[{haya:-2},'ロットを乱して店主ににらまれた','You held up the batch and the master glared'],[{konjo:-2},'コールで噛んでしまった……','You stumbled over your call...'],[{ibukuro:3},'隣の客が全マシを完食。負けていられない','The person next to you finished everything-extra. Can\'t lose'],[{ibukuro:2,konjo:1},'前の日から何も食べずに来た','You came in without eating since yesterday'],[{ago:-2},'麺がのびて苦戦した','The noodles got soggy and it was a struggle'],[{abura:-2},'アブラマシマシで胃がもたれた','Extra-extra fat left your stomach heavy'],[{tenchi:2,haya:1},'ヤサイの山を崩さずに攻略した','You conquered the veggie mountain without a landslide'],[{konjo:3},'卓上のカラメで最後まで乗りきった','The tabletop karame got you to the finish']];
+const EVT=[[{ninniku:3},'ニンニクマシマシでも涼しい顔','Extra-extra garlic, and you didn\'t even flinch'],[{ago:3},'ワシワシの麺に負けなかった','The chewy noodles didn\'t beat you'],[{tenchi:3},'天地返しが決まった','You nailed the bowl flip'],[{abura:3},'背脂がしみる……でも平気だ','The back fat hits hard... but you\'re fine'],[{haya:3},'ロットの中でいちばんに丼を上げた','You were first in the batch to finish'],[{haya:-2},'ロットを乱して店主ににらまれた','You held up the batch and the master glared'],[{ninniku:-2},'ニンニクが目にしみた……','The garlic made your eyes water...'],[{ibukuro:3},'隣の客が全マシを完食。負けていられない','The person next to you finished everything-extra. Can\'t lose'],[{ibukuro:2,ninniku:1},'前の日から何も食べずに来た','You came in without eating since yesterday'],[{ninniku:2,abura:1},'ニンニクで力がみなぎる','The garlic fills you with power'],[{ago:-2},'麺がのびて苦戦した','The noodles got soggy and it was a struggle'],[{abura:-2},'アブラマシマシで胃がもたれた','Extra-extra fat left your stomach heavy'],[{tenchi:2,haya:1},'ヤサイの山を崩さずに攻略した','You conquered the veggie mountain without a landslide'],[{ninniku:3},'追加のニンニクで最後まで乗りきった','Extra garlic got you to the finish']];
 
 // グラム数に応じたおすすめの二郎系のお店（実在のお店。量やメニューは店で変わるので、紹介は確かめられたことだけ）
 const SHOPS=[
@@ -494,17 +494,17 @@ function badgeName(i){return i<ENDS.length?L('end')[ENDS[i]][0]:L('bx')[i-ENDS.l
 function award(i){if(owned.includes(i))return;owned.push(i);ls.set('badges',owned);toast(L('newBadge')(badgeName(i)));snd('badge')}
 
 // ===== 計算 =====
-function capOf(s){return Math.round(90+13*s.ibukuro+4*(s.ago+s.tenchi+s.abura+s.haya)+3*s.konjo)}
+function capOf(s){return Math.round(90+13*s.ibukuro+4*(s.ago+s.tenchi+s.abura+s.haya)+3*s.ninniku)}
 function phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
 function pct(g,v){const N=NORMS[G?G.vis:12],[m,sd]=N[Math.max(0,Math.min(N.length,v)-1)];return phi((g-m)/sd)}
-function rankOf(g,v){return Math.max(1,Math.min(EATERS,Math.round(EATERS*(1-pct(g,v)))))}
+function rankOf(g,v){const N=NORMS[G?G.vis:12],i=Math.max(0,Math.min(N.length,v)-1),[m,sd]=N[i],k=N.length>1?i/(N.length-1):1,p=phi((g-m)/sd-1.8*Math.pow(1-k,1.3));return Math.max(1,Math.min(EATERS,Math.round(EATERS*(1-p))))}
 const BASE=[0,1,2,3,3,4,5,6,7,9];
 function roll(){const p=Math.random();let b=BASE[R(0,BASE.length-1)];
   if(p<.02)return{v:b+16,kind:'r'};if(p<.12)return{v:b*2+4,kind:'g'};return{v:b,kind:'n'}}
 // その日の一杯を注文して、食べきれるか
 // いま食べられる量の倍率（病気なら減る。治った直後はリベンジで少し増える）
 function capF(){return G.sick?SICK[G.sick.t][4]:G.rev?1.08:1}
-function eat(last){const C=capOf(G.st)*capF(),lo=last?1:.8,hi=last?1.25:1.15,w=Math.round(C*(lo+Math.random()*(hi-lo))/10)*10;return{w,ok:w<=C*(1+G.st.konjo/400),sick:!!G.sick}}
+function eat(last){const C=capOf(G.st)*capF(),lo=last?1:.8,hi=last?1.25:1.15,w=Math.round(C*(lo+Math.random()*(hi-lo))/10)*10;return{w,ok:w<=C*(1+G.st.ninniku/400),sick:!!G.sick}}
 function titleOf(st,g){if(STATS.every(k=>st[k]>=G.max*.95))return'legend';let i=0;END_GS[G.vis].forEach((t,j)=>{if(g>=t)i=j});return ENDS[i]}
 // 食べすぎると体調をくずす
 function pickSick(){const sum=SICK.reduce((a,x)=>a+x[6],0);let r=Math.random()*sum;for(let i=0;i<SICK.length;i++){r-=SICK[i][6];if(r<=0)return i}return 0}
@@ -650,13 +650,13 @@ async function spinCore(){
   spinning=false;skip=false;render();
   await sleep(450);
   // 病気が治った
-  if(G.sick&&G.v<G.vis){G.sick.left--;if(G.sick.left<=0){G.sick=null;G.rev=true;G.st.konjo=Math.min(G.max,G.st.konjo+5);render();await cutin(L('recover'),L('recoverS'),'green');snd('fanfare')}else render()}
+  if(G.sick&&G.v<G.vis){G.sick.left--;if(G.sick.left<=0){G.sick=null;G.rev=true;G.st.ninniku=Math.min(G.max,G.st.ninniku+5);render();await cutin(L('recover'),L('recoverS'),'green');snd('fanfare')}else render()}
   const cp=MODES[G.vis].cp[G.v];if(cp==='cp3')await cp3();else if(cp==='cp6')await cp6();else if(cp==='contest')await contest(false);else if(cp==='national')await contest(true);else if(cp==='finale')await finale();
 }
 function bestBadges(){if(G.best>=3500)award(ENDS.length+4);if(G.best>=5000)award(ENDS.length+8)}
 async function cp3(){const p=pct(G.best,3),g=p>=.9?'S':p>=.6?'A':p>=.25?'B':'C';snd('judge');
   await okDlg(L('cp3h'),'<p>'+esc(L('cp3a'))+'</p><div class="em stamp">'+g+'</div>',L('cp3')(g))}
-async function cp6(){const C=capOf(G.st)*capF(),ok=1500<=C*(1+G.st.konjo/400),m=Math.max(4,Math.round(26-G.st.haya*.2));snd(ok?'fanfare':'bad');
+async function cp6(){const C=capOf(G.st)*capF(),ok=1500<=C*(1+G.st.ninniku/400),m=Math.max(4,Math.round(26-G.st.haya*.2));snd(ok?'fanfare':'bad');
   if(ok){award(ENDS.length+2);if(1500>G.best)G.best=1500;moyashiRain(40);render()}
   await okDlg(L('cp6h'),'<div class="em">'+(ok?'🙌':'😵')+'</div>',L('cp6')(ok,m))}
 // 大食い大会（24杯モードには全国大会も）。ライバルのましろに勝てるか
