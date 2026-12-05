@@ -1,7 +1,7 @@
 {
   "name": "マシマシ・スロット / Mashimashi Slot",
   "short_name": "マシマシ・スロット",
-  "description": "二郎系ラーメン屋の育成スロット。1回まわせば1年すすむ。 Grow a Jiro-style ramen shop, one spin per year.",
+  "description": "二郎系の大食いスロット。きみは何グラム食べきれる？ A Jiro-style eating-challenge slot.",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
