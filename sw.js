@@ -1,9 +1,10 @@
 // オフラインでも遊べるようにするためのサービスワーカー
 // ゲームを更新したら VERSION の数字を上げると、みんなのスマホに新しい版が届きます
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'ramen-' + VERSION;
 const APP = ['./', 'index.html', 'manifest.webmanifest',
-  'icon-180.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png'];
+  'icon-180.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png',
+  'img/bowl1.webp', 'img/bowl2.webp', 'img/bowl3.webp', 'img/bowl4.webp', 'img/bowl5.webp', 'img/bowl6.webp', 'img/bowl7.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
