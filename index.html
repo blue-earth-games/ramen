@@ -238,6 +238,7 @@ body.shake .wrap{animation:shk .45s}
 .shop{margin:12px 0;padding:12px;border-radius:12px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--gold)}
 .shop b{display:block;font-size:20px;margin-bottom:4px}.shop p{margin:0 0 8px;font-size:14px}
 .shop a{display:inline-block;color:#2a1a00;background:var(--gold);border-radius:8px;padding:5px 12px;font-weight:800;font-size:13px;text-decoration:none}
+.shop a.near{background:var(--panel);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);margin-left:4px}
 .shop small{display:block;margin-top:8px;font-size:11px;color:var(--dim)}
 .lastm{text-align:center}.lastm b{font-size:20px}
 #stampFx{position:fixed;left:50%;top:42%;z-index:16;font-size:clamp(44px,14vw,84px);font-weight:800;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(2.5) rotate(-12deg);-webkit-text-stroke:2px #000a;white-space:nowrap}
@@ -442,7 +443,7 @@ const TX={
    blackhole:['胃袋ブラックホール','どこに入っていくのか、誰にもわからない。'],
    hall:['大食いの殿堂','壁に写真が貼られた。伝説の常連のひとりだ。'],
    legend:['伝説の大食い','ブタトリプルの全マシマシさえ完食。語り継がれる胃袋になった。']},
-  shopH:'きみにおすすめの二郎系',shopMap:'地図で探す',shopNote:'量・メニュー・営業時間はお店や時期で変わります。行く前に最新の情報を確かめてください。',
+  shopH:'きみにおすすめの二郎系',shopMap:'地図で探す',shopNear:'近くの二郎系を探す',shopNote:'量・メニュー・営業時間はお店や時期で変わります。行く前に最新の情報を確かめてください。',
   shareHead:'結果をシェア',copy:'コピー',copied:'コピー済み',hold:'上の文を長押し',
   share:(g,e,r)=>'マシマシ・スロットで '+g+' 完食！\n称号「'+e+'」／大食い客10万人中 '+r+'\nきみは何グラム食べきれる？\n#マシマシスロット',
   recH:'大食いの記録',recNone:'まだ記録がありません。',recBest:'自己ベスト',
@@ -486,7 +487,7 @@ const TX={
    blackhole:['Stomach Black Hole','Nobody knows where it all goes.'],
    hall:['Eating Hall of Fame','Your photo is on the wall now. One of the legendary regulars.'],
    legend:['Legendary Eater','You even finished the triple-pork everything-extra-extra. A stomach for the ages.']},
-  shopH:'A Jiro-style shop for you',shopMap:'Find on the map',shopNote:'Portions, menus and hours vary by shop and change over time. Check the latest info before you go.',
+  shopH:'A Jiro-style shop for you',shopMap:'Find on the map',shopNear:'Jiro-style shops near you',shopNote:'Portions, menus and hours vary by shop and change over time. Check the latest info before you go.',
   shareHead:'Share your result',copy:'Copy',copied:'Copied',hold:'Long-press the text above',
   share:(g,e,r)=>'I finished '+g+' in Mashimashi Slot!\nTitle: "'+e+'" / '+r+' of 100,000 eaters\nHow many grams can you finish?\n#MashimashiSlot',
   recH:'Records',recNone:'No records yet.',recBest:'Personal best',
@@ -503,13 +504,17 @@ const sname=k=>L('stat')[k];
 const EVT=[[{ninniku:3},'ニンニクマシマシでも涼しい顔','Extra-extra garlic, and you didn\'t even flinch'],[{ago:3},'ワシワシの麺に負けなかった','The chewy noodles didn\'t beat you'],[{tenchi:3},'天地返しが決まった','You nailed the bowl flip'],[{abura:3},'背脂がしみる……でも平気だ','The back fat hits hard... but you\'re fine'],[{haya:3},'ロットの中でいちばんに丼を上げた','You were first in the batch to finish'],[{haya:-2},'ロットを乱して店主ににらまれた','You held up the batch and the master glared'],[{ninniku:-2},'ニンニクが目にしみた……','The garlic made your eyes water...'],[{ibukuro:3},'隣の客が全マシを完食。負けていられない','The person next to you finished everything-extra. Can\'t lose'],[{ibukuro:2,ninniku:1},'前の日から何も食べずに来た','You came in without eating since yesterday'],[{ninniku:2,abura:1},'ニンニクで力がみなぎる','The garlic fills you with power'],[{ago:-2},'麺がのびて苦戦した','The noodles got soggy and it was a struggle'],[{abura:-2},'アブラマシマシで胃がもたれた','Extra-extra fat left your stomach heavy'],[{tenchi:2,haya:1},'ヤサイの山を崩さずに攻略した','You conquered the veggie mountain without a landslide'],[{ninniku:3},'追加のニンニクで最後まで乗りきった','Extra garlic got you to the finish']];
 
 // グラム数に応じたおすすめの二郎系のお店（実在のお店。量やメニューは店で変わるので、紹介は確かめられたことだけ）
+// グラム数に応じたおすすめの二郎系のお店（実在のお店）。同じ量の段から毎回ランダムに1軒えらぶ
+// [この量まで, 日本語の説明, 英語の説明, [[日本語の店名, 英語の店名], ...]]
 const SHOPS=[
- [2200,'ラーメン豚山','Ramen Butayama','全国にチェーン展開。ミニや小から量を選べるので、はじめての二郎系にぴったり。','A nationwide chain. You can pick a mini or small size, so it is a great first Jiro-style bowl.'],
- [2700,'野郎ラーメン','Yaro Ramen','渋谷センター街の総本店をはじめ、関東を中心に展開。ガッツリ系の一杯に挑みたい人に。','Starting from its main shop in Shibuya Center-gai, mostly around Kanto. For when you want a seriously hearty bowl.'],
- [3200,'立川マシマシ','Tachikawa Mashimashi','立川発。ミニから大まで量を選べて、マシマシのボリュームに挑める。','Born in Tachikawa. Sizes go from mini to large, so you can take on real mashimashi volume.'],
- [1e9,'ラーメン二郎 三田本店','Ramen Jiro Mita (the original shop)','二郎系の原点、総本山。ここまで食べられるなら、いつかは本家へ。','Where Jiro-style ramen began. If you can eat this much, someday make the trip to the original.']];
-function shopHTML(g){const s=SHOPS.find(x=>g<x[0]),name=lang==='ja'?s[1]:s[2],q=encodeURIComponent(s[1]);
-  return'<div class="shop"><h3>'+esc(L('shopH'))+'</h3><b>'+esc(name)+'</b><p>'+esc(lang==='ja'?s[3]:s[4])+'</p><a href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">'+esc(L('shopMap'))+'</a><small>'+esc(L('shopNote'))+'</small></div>'}
+ [2200,'ミニや小から量を選べるので、はじめての二郎系にぴったり。','You can pick a mini or small size, so it is a great first Jiro-style bowl.',[['ラーメン豚山','Ramen Butayama'],['立川マシマシ','Tachikawa Mashimashi']]],
+ [2700,'ガッツリ系の一杯に挑みたい人に。二郎系の人気店です。','For when you want a seriously hearty bowl. A popular Jiro-style shop.',[['野郎ラーメン','Yaro Ramen'],['ラーメン荘 夢を語れ','Ramen-so Yume wo Katare'],['千里眼','Senrigan']]],
+ [3200,'マシマシのボリュームに挑みたい人に。二郎系ファンに人気のお店です。','For taking on real mashimashi volume. A favorite among Jiro-style fans.',[['豚星。','Butaboshi'],['蓮爾','Renji'],['千里眼','Senrigan']]],
+ [1e9,'二郎系の原点「ラーメン二郎」。ここまで食べられるなら、いつかは本家へ。','Ramen Jiro, where Jiro-style began. If you can eat this much, someday visit the original.',[['ラーメン二郎 三田本店','Ramen Jiro Mita (main shop)'],['ラーメン二郎 目黒店','Ramen Jiro Meguro'],['ラーメン二郎 神田神保町店','Ramen Jiro Kanda-Jimbocho'],['ラーメン二郎 京都店','Ramen Jiro Kyoto']]]];
+function pickShop(g){const t=SHOPS.findIndex(x=>g<x[0]);return[t,Math.floor(Math.random()*SHOPS[t][3].length)]}
+const mapURL=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+function shopHTML(p){const t=SHOPS[p[0]],sh=t[3][p[1]],name=lang==='ja'?sh[0]:sh[1];
+  return'<div class="shop"><h3>'+esc(L('shopH'))+'</h3><b>'+esc(name)+'</b><p>'+esc(lang==='ja'?t[1]:t[2])+'</p><a href="'+mapURL(/ラーメン/.test(sh[0])?sh[0]:sh[0]+' ラーメン')+'" target="_blank" rel="noopener">'+esc(L('shopMap'))+'</a> <a class="near" href="'+mapURL('二郎系 ラーメン')+'" target="_blank" rel="noopener">'+esc(L('shopNear'))+'</a><small>'+esc(L('shopNote'))+'</small></div>'}
 
 const ls={get(k,d){try{const v=localStorage.getItem('mashi-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mashi-'+k,JSON.stringify(v))}catch(e){}}};
 let owned=ls.get('badges',[]),logs=ls.get('log',[]);
@@ -720,7 +725,7 @@ async function finale(){
   if(!G.done){const m=eat(true);G.last=m;if(m.ok&&m.w>G.best){G.best=m.w;if(G.rev)award(ENDS.length+6)}bestBadges();
     const e=titleOf(G.st,G.best),r=rankOf(G.best,G.vis);G.done=true;award(ENDS.indexOf(e));if(G.vis===24)award(ENDS.length+5);
     let un=false;if(G.vis===12&&!ls.get('u24',false)){ls.set('u24',true);un=true;applyLang()}
-    logs.unshift({d:Date.now(),e,g:G.best,r,last:m.ok,m:G.vis});logs=logs.slice(0,50);ls.set('log',logs);lastEnd={e,r,g:G.best,m,un}}
+    logs.unshift({d:Date.now(),e,g:G.best,r,last:m.ok,m:G.vis});logs=logs.slice(0,50);ls.set('log',logs);lastEnd={e,r,g:G.best,m,un,shop:pickShop(G.best)}}
   bgmStop();await cutin(bowlName(G.last.w),gfmt(G.last.w),'rain','pork');await cutin(L('tenchi2'),'','purple','condiment');await slurp();
   snd(G.last.ok?'end':'bad');showEnding()}
 // 最後の一杯のグラム数に応じて、丼の絵を出す（Blenderで作った7種類。量が多いほどヤサイの山が高く、ブタが増える）
@@ -753,7 +758,7 @@ function showEnding(){const{e,r,g,m,un}=lastEnd,[t,d]=L('end')[e];
   openDlg('<h3>'+esc(L('lastH')(G.vis))+'</h3><p class="lastm"><b class="'+(m.ok?'ok':'ng')+'">'+esc(m.ok?L('lastOk'):L('lastNg'))+'</b><br><small>'+esc(bowlName(m.w))+'（'+gfmt(m.w)+'）</small></p>'+
    '<div class="gram" id="gramV">0g</div><h3>'+esc(L('endH'))+'</h3><div class="em">'+EMO[e]+'</div><h4>'+esc(t)+'</h4><p>'+esc(d)+'</p>'+
    '<div class="kv"><div>'+esc(L('bestL'))+'<b>'+gfmt(g)+'</b></div><div>'+esc(L('rankL'))+'<b>'+esc(L('rank')(r))+'</b></div><div>'+esc(L('capL'))+'<b>'+gfmt(capOf(G.st))+'</b></div></div>'+
-   shopHTML(g)+'<div class="sh"><h3>'+esc(L('shareHead'))+'</h3><textarea id="shText" readonly>'+esc(txt+'\n'+URL_GAME)+'</textarea><div class="btns"><a class="shX" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(URL_GAME)+'">X</a><a class="shL" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(URL_GAME)+'&text='+encodeURIComponent(txt)+'">LINE</a><button class="shC" id="shCopy" type="button">'+esc(L('copy'))+'</button></div></div>'+
+   shopHTML(lastEnd.shop)+'<div class="sh"><h3>'+esc(L('shareHead'))+'</h3><textarea id="shText" readonly>'+esc(txt+'\n'+URL_GAME)+'</textarea><div class="btns"><a class="shX" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(URL_GAME)+'">X</a><a class="shL" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(URL_GAME)+'&text='+encodeURIComponent(txt)+'">LINE</a><button class="shC" id="shCopy" type="button">'+esc(L('copy'))+'</button></div></div>'+
    '<div class="acts">'+(un?'<button class="pri" data-v="go24">🔓 '+esc(L('go24'))+'</button>':'')+'<button class="'+(un?'':'pri')+'" data-v="again">'+esc(L('again'))+'</button><button data-v="title">'+esc(L('toTitle'))+'</button></div>',true);
   if(un){toast(L('unlocked'));snd('badge')}
   countUp($('gramV'),g,1400,gfmt);if(m.ok)moyashiRain(60);
