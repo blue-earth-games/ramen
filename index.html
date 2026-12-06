@@ -112,6 +112,9 @@ h1 small{display:block;font-size:.42em;color:var(--cream);margin-top:6px}
 .timeline span.done{background:var(--gold)}
 .timeline span.cp::after{content:attr(data-l);position:absolute;top:11px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--dim);white-space:nowrap}
 .tlpad{height:16px}
+.autoB{display:block;margin:10px auto 0;border:0;border-radius:999px;padding:7px 18px;font-size:14px;font-weight:800;color:var(--dim);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.autoB.on{color:#2a1a00;background:var(--gold);box-shadow:0 0 14px #f5b94288;animation:autoP 1.4s ease-in-out infinite}
+@keyframes autoP{50%{box-shadow:0 0 4px #f5b94244}}
 .mini{display:flex;gap:10px;justify-content:center;margin-top:16px}
 .mini button{border:0;background:none;color:var(--dim);font-size:13px;text-decoration:underline;padding:4px}
 /* 応援・フッター */
@@ -354,6 +357,7 @@ body.shake .wrap{animation:shk .45s}
   <div class="reels" id="reels"></div>
   <div class="event" id="event"></div>
   <button class="big" id="spinBtn" type="button">1年まわす</button>
+  <button class="autoB" id="autoBtn" type="button" aria-pressed="false"></button>
   <div class="timeline" id="tl"></div><div class="tlpad"></div>
   <div class="mini"><button id="quitBtn" type="button" data-i18n="quit">タイトルへ</button></div>
 </section>
@@ -416,7 +420,7 @@ const TX={
   capL:'いま食べられる量',training:'',
   spin:'1杯たべる',spinning:'とめる',finish:'結果を見る',mashi:'マシ',mashimashi:'マシマシ',
   cp:{cp3:'大',cp6:'全マシ',contest:'大会',national:'全国',finale:'最後'},
-  ok:'つぎへ',again:'もう一度',close:'閉じる',toTitle:'タイトルへ',
+  auto:'▶ オートで回す',autoOn:'⏸ オート中（タップで止める）',ok:'つぎへ',again:'もう一度',close:'閉じる',toTitle:'タイトルへ',
   order:(v,b,g)=>v+'杯目　'+b+'（'+g+'）',ate:'完食！',retire:'リタイア…',newBest:g=>'自己ベスト更新！ '+g,
   call1:'ニンニク入れますか？',call1s:'……店主がこちらを見ている',zenmashi:'ヤサイマシマシ ニンニクアブラカラメ！',zenmashiS:'全マシ！！',tenchi2:'天地返し！',slurp:'ススれ！',tapme:'タップしてすする',
   cp3h:'3杯目　大デビュー',cp3a:'店主「……大、いけますか？」',cp3:g=>({S:'店主は無言でうなずいた。認められたようだ。',A:'店主「次も大で」',B:'店主「無理すんなよ」',C:'店主「……小にしときな」'})[g],grade:'店主の目',
@@ -460,7 +464,7 @@ const TX={
   capL:'You can eat now',training:'',
   spin:'Eat a bowl',spinning:'Stop',finish:'See the result',mashi:'MASHI',mashimashi:'MASHIMASHI',
   cp:{cp3:'Large',cp6:'Extra',contest:'Contest',national:'National',finale:'Last'},
-  ok:'Next',again:'Play again',close:'Close',toTitle:'Title',
+  auto:'▶ Auto spin',autoOn:'⏸ Auto on (tap to stop)',ok:'Next',again:'Play again',close:'Close',toTitle:'Title',
   order:(v,b,g)=>'Bowl '+v+': '+b+' ('+g+')',ate:'Finished!',retire:'Gave up...',newBest:g=>'New personal best! '+g,
   call1:'Garlic with that?',call1s:'...the master is watching you',zenmashi:'Extra-extra veggies, garlic, fat, karame!',zenmashiS:'EVERYTHING EXTRA!!',tenchi2:'FLIP THE BOWL!',slurp:'SLURP!',tapme:'Tap to slurp',
   cp3h:'Bowl 3 — Large debut',cp3a:'The master: "...You going for a large?"',cp3:g=>({S:'The master nodded silently. You\'ve earned respect.',A:'The master: "Large again next time."',B:'The master: "Don\'t push it."',C:'The master: "...Better stick with a small."'})[g],grade:'Master\'s look',
@@ -756,12 +760,22 @@ function showEnding(){const{e,r,g,m,un}=lastEnd,[t,d]=L('end')[e];
   $('shCopy').addEventListener('click',async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText($('shText').value);b.textContent=L('copied')}catch(err){b.textContent=L('hold');$('shText').select()}});
   waitBtn('.acts button').then(v=>{const md=G.vis;closeDlg();lastEnd=null;if(v==='go24')newGame(24);else if(v==='again')newGame(md);else toTitle()})}
 
+// ===== オート：自動で回して、発表や「ススれ！」も少し待ってから進める =====
+let auto=false,autoIdle=0;
+function setAuto(on){auto=on;autoIdle=0;const b=$('autoBtn');b.textContent=on?L('autoOn'):L('auto');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+function autoPress(el,ms){if(el.dataset.autoT)return;el.dataset.autoT='1';setTimeout(()=>{delete el.dataset.autoT;if(auto)el.click()},ms)}
+setInterval(()=>{if(!auto)return;if(!G||$('game').hidden){setAuto(false);return}
+  if(dlg.open){if(lastEnd){setAuto(false);return}const b=$('dlgIn').querySelector('.acts button.pri')||$('dlgIn').querySelector('.acts button');if(b)autoPress(b,2200);return}
+  const sl=$('slurp');if(!sl.hidden){autoPress(sl,2600);return}
+  if(!$('cut').hidden||spinning||busy){autoIdle=0;return}
+  if(++autoIdle>=3){autoIdle=0;spin()}},300);
+
 // ===== タイトル・記録・実績 =====
 function newGame(mode){mode=mode===24?24:12;G={vis:mode,max:mode===24?150:100,v:0,st:{},best:0,done:false,last:null,burden:0,sick:null,sickN:0,sickV:[],rev:false,forceAt:R(Math.ceil(mode*.5),mode-3)};STATS.forEach(k=>G.st[k]=R(4,12));
   $('title').hidden=true;$('game').hidden=false;showMeal(null);
   document.querySelectorAll('.reel').forEach(c=>{c.classList.remove('gold','rain','spin');const n=c.querySelector('.num');n.textContent='—';n.classList.remove('on')});
   render();ensureAC();bgmStart();snd('stop');scrollTo({top:0})}
-function toTitle(){G=null;spinning=false;bgmStop();$('game').hidden=true;$('title').hidden=false;scrollTo({top:0})}
+function toTitle(){setAuto(false);G=null;spinning=false;bgmStop();$('game').hidden=true;$('title').hidden=false;scrollTo({top:0})}
 function showRecords(){const best=logs.length?logs.reduce((a,b)=>b.g>a.g?b:a):null;
   const dt=t=>{const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()};
   openDlg('<h3>'+esc(L('recH'))+'</h3>'+(best?'<p>'+esc(L('recBest'))+'：<b>'+gfmt(best.g)+'</b>　'+EMO[best.e]+' '+esc(L('end')[best.e][0])+'</p><ul class="log">'+logs.slice(0,30).map(g=>'<li><span>'+EMO[g.e]+'</span><span>'+(g.m===24?'<b>24</b> ':'')+gfmt(g.g)+'　'+esc(L('end')[g.e][0])+'</span><span>'+esc(L('rank')(g.r))+' · '+dt(g.d)+'</span></li>').join('')+'</ul>':'<p>'+esc(L('recNone'))+'</p>')+'<div class="acts"><button data-v="1">'+esc(L('close'))+'</button></div>');
@@ -826,10 +840,11 @@ function applyLang(){document.documentElement.lang=lang;document.title=L('doc');
   $('flow').innerHTML=L('flow').map(t=>'<li>'+esc(t)+'</li>').join('');
   const u24=ls.get('u24',false);$('startBtn').innerHTML=L('start12');$('start24').innerHTML=u24?L('start24'):L('locked24');$('start24').disabled=!u24;
   const b=$('langBtn');b.textContent=L('langBtn');b.setAttribute('aria-label',L('langLabel'));$('soundBtn').textContent=L('sound')(soundOn);
-  renderReels();render();if(lastEnd&&dlg.open)showEnding()}
+  setAuto(auto);renderReels();render();if(lastEnd&&dlg.open)showEnding()}
 
 // ===== 入力 =====
 $('spinBtn').addEventListener('click',()=>{if(G)spin()});
+$('autoBtn').addEventListener('click',()=>{ensureAC();setAuto(!auto);if(auto&&G&&!spinning&&!busy&&!dlg.open)spin()});
 $('startBtn').addEventListener('click',()=>newGame(12));
 $('start24').addEventListener('click',()=>{if(ls.get('u24',false))newGame(24)});
 $('quitBtn').addEventListener('click',()=>{if(!spinning&&!busy)toTitle()});
